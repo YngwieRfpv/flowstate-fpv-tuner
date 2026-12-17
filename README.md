@@ -52,7 +52,7 @@ braucht es nicht. Quellen und Lizenzangaben bleiben im Dokument stehen.
 
 ## [Presets](https://yngwierfpv.github.io/flowstate-fpv-tuner/presets/)
 
-[`presets/index.html`](presets/index.html) · 247 KB · Schalter, Beeper, OSD, Raten und Anpassungen als CLI
+[`presets/index.html`](presets/index.html) · 253 KB · Schalter, Beeper, OSD, Raten und Anpassungen als CLI
 
 Sammelt die Bereiche, die man gefahrlos weitergeben kann: Schalterbelegung, Beeper,
 OSD-Profile, Anpassungen und Raten. Am Ende steht ein CLI-Block mit `save`.
@@ -208,7 +208,7 @@ in the browser, without an install and without an account, and once loaded it wo
 | **[Hangar](https://yngwierfpv.github.io/flowstate-fpv-tuner/hangar/)** | [`hangar/index.html`](hangar/index.html) | 155 KB | Keep the quad list, read preset files, read the flight controller, show the UART map |
 | **[Tuner](https://yngwierfpv.github.io/flowstate-fpv-tuner/tuner/)** | [`tuner/index.html`](tuner/index.html) | 502 KB | Read logs, derive filter and PID values |
 | **[Guide](https://yngwierfpv.github.io/flowstate-fpv-tuner/guide/)** | [`guide/index.html`](guide/index.html) | 7.7 MB | Look up workflow, filters and terms |
-| **[Presets](https://yngwierfpv.github.io/flowstate-fpv-tuner/presets/)** | [`presets/index.html`](presets/index.html) | 247 KB | Switches, beeper, OSD, rates and adjustments as CLI |
+| **[Presets](https://yngwierfpv.github.io/flowstate-fpv-tuner/presets/)** | [`presets/index.html`](presets/index.html) | 253 KB | Switches, beeper, OSD, rates and adjustments as CLI |
 | **[OSD](https://yngwierfpv.github.io/flowstate-fpv-tuner/osd/)** | [`osd/index.html`](osd/index.html) | 4.6 MB | Fonts, startup logo and layout for the Betaflight OSD |
 
 Hangar and Presets share their data. The preset builder lists the hangar's copters and takes
