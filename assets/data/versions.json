@@ -1,6 +1,6 @@
 {
   "schema": 4,
-  "updated": "2026-11-20",
+  "updated": "2026-12-17",
   "programs": [
     {
       "id": "hangar",
@@ -208,6 +208,7 @@
       "highlights": {
         "de": [
           "Schalter, Beeper, OSD, Anpassungen und Raten in einem Ablauf",
+          "Blöcke nach Betaflight-Tabs, welche Tabs die Datei abdeckt wählbar",
           "Fertiger Block endet mit save, kopierbar oder über USB",
           "Prüfung vor dem Schreiben, offene Punkte einzeln benannt",
           "Mehrere Modelle getrennt, jedes mit eigenem Stand",
@@ -216,6 +217,7 @@
         ],
         "en": [
           "Switches, beeper, OSD, adjustments and rates in one flow",
+          "Blocks grouped by Betaflight tabs, the tabs the file covers are up to you",
           "Finished block ends with save, ready to copy or send over USB",
           "Check before writing, open points named one by one",
           "Several models kept apart, each with its own state",
@@ -224,6 +226,7 @@
         ],
         "es": [
           "Interruptores, beeper, OSD, ajustes y rates en un flujo",
+          "Bloques agrupados por pestañas de Betaflight, las pestañas del archivo a elegir",
           "El bloque terminado acaba en save, listo para copiar o enviar por USB",
           "Revisión antes de escribir, lo pendiente se nombra por separado",
           "Varios modelos separados, cada uno con su estado",
@@ -233,17 +236,17 @@
       },
       "meta": {
         "de": [
-          "1 Datei · 234 KB",
+          "1 Datei · 247 KB",
           "Schalter, Beeper, OSD, Raten",
           "Web Serial in Chrome, Edge, Opera"
         ],
         "en": [
-          "1 file · 234 KB",
+          "1 file · 247 KB",
           "switches, beeper, OSD, rates",
           "Web Serial in Chrome, Edge, Opera"
         ],
         "es": [
-          "1 archivo · 234 KB",
+          "1 archivo · 247 KB",
           "interruptores, beeper, OSD, rates",
           "Web Serial en Chrome, Edge, Opera"
         ]
@@ -463,26 +466,26 @@
       ]
     },
     {
-      "id": "presets-0.2.0-beta.7",
+      "id": "presets-0.2.0-beta.10",
       "program": "presets",
-      "version": "v0.2.0-beta.7",
+      "version": "v0.2.0-beta.10",
       "channel": "beta",
-      "released": "2026-11-20",
+      "released": "2026-12-17",
       "title": {
-        "de": "Blöcke einzeln schalten, OSD-Alarme am Platz",
-        "en": "Blocks on switches, OSD alarms in place",
-        "es": "Bloques por separado, alarmas OSD en su sitio"
+        "de": "Betaflight-Tabs und Copter-Datei",
+        "en": "Betaflight tabs and a copter file",
+        "es": "Pestañas de Betaflight y archivo de copter"
       },
       "summary": {
-        "de": "Jeder Block lässt sich am Abschnittskopf an- und abschalten, ausgeschaltete Blöcke bleiben im Preset und fallen nur aus der CLI. Neu sind der Abschnitt Weitere Features mit den zusätzlichen Einstellungen und die OSD-Alarme mit Kapazitäts- und Höhenalarm. Spezielle Anzeigen stehen eingeklappt darunter, mit ihrem Standardformat. Der Copter-Bezug zum Hangar bleibt.",
-        "en": "Every block can be switched at its section header; a block that is off stays in the preset and only drops out of the CLI. New are the Other features section with the additional settings and the OSD alarms with capacity and altitude. Special displays sit collapsed below, with their default format. The hangar link stays.",
-        "es": "Cada bloque se puede activar en la cabecera de su sección; un bloque apagado sigue en el preset y solo sale de la CLI. Nuevas son la sección Otras funciones con los ajustes adicionales y las alarmas OSD con capacidad y altitud. Las indicaciones especiales van plegadas debajo, con su formato por defecto. El enlace con el hangar se mantiene."
+        "de": "Die Blöcke sind jetzt nach Betaflight-Tabs geordnet, welche Tabs die Datei abdeckt, wählst du am Kopf. Eine Copter-Datei als JSON lässt sich speichern und wieder öffnen. Die aux-Zeilen folgen dem echten CLI-Format ohne Zusatznullen, die OSD-Positionen kennen das HD-Raster, und beim Schreiben siehst du den Fortschritt Zeile für Zeile.",
+        "en": "The blocks are now grouped by Betaflight tabs; which tabs the file covers is chosen at the top. A copter file as JSON can be saved and opened again. The aux lines follow the real CLI format without extra zeros, OSD positions know the HD grid, and while writing you see the progress line by line.",
+        "es": "Los bloques van ahora agrupados por pestañas de Betaflight; al inicio eliges qué pestañas cubre el archivo. El archivo del copter se guarda como JSON y se vuelve a abrir. Las líneas aux siguen el formato real de la CLI sin ceros extra, las posiciones OSD conocen la rejilla HD y al escribir se ve el progreso línea a línea."
       },
       "file": "presets/index.html",
-      "size_bytes": 233778,
-      "sha256": "a9061a066d33f6c94794cd951d9dac513c2d4b67188411628b00b260f4e40035",
+      "size_bytes": 253031,
+      "sha256": "4417990638d07573d5f2ed6c75a76baf204564af519361d4782d34dace2edb03",
       "available": true,
-      "release_url": "https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.7",
+      "release_url": "https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.10",
       "signals": [
         {
           "label": {
@@ -562,7 +565,7 @@
   "platform": {
     "id": "flowstate-fpv",
     "name": "FlowState FPV",
-    "version": "1.1.3",
-    "released": "2026-11-20"
+    "version": "1.1.4",
+    "released": "2026-12-17"
   }
 }

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#093840">
-<meta name="description" content="Presets – Beeper, OSD-Profile, VTX und Failsafe für Betaflight als sauberes CLI, mit Validator. Läuft offline in einer Datei.">
-<title>Presets — Betaflight CLI</title>
+<meta name="description" content="FPV Preset Manager – Beeper, OSD-Profile, VTX und Failsafe für Betaflight als sauberes CLI, mit Validator. Läuft offline in einer Datei.">
+<title>Presets — FPV Preset Manager</title>
 <style>
 
 /* ===== Farbschemata (aus deinen Adobe-Color-Paletten) ===== */
@@ -171,6 +171,13 @@ input::placeholder,textarea::placeholder{color:var(--dim)}
 .tab[aria-selected=true]{color:var(--accent-text);border-bottom-color:var(--accent)}
 .tab .n{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
 .tab[aria-selected=true] .n{color:var(--accent-text);border-color:var(--line2)}
+.bftabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.bftab{appearance:none;background:transparent;border:1px solid transparent;border-radius:var(--r-sm);
+  color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:7px 11px;cursor:pointer}
+.bftab:hover{color:var(--text);background:var(--panel2)}
+.bftab[aria-selected=true]{color:var(--accent-text);background:var(--panel2);border-color:var(--line2)}
+.bfpanel{display:grid;gap:12px}
+.bfpanel[hidden]{display:none!important}
 
 /* Layout: links Auswahlmenü, rechts sticky CLI */
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:20px;align-items:start}
@@ -592,10 +599,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tabBuild" aria-controls="panelBuild" aria-selected="true" data-tab="build">
-      <span data-i18n="tabBuild">Preset-Ersteller</span>
+      <span data-i18n="tabBuild">Konfigurator</span>
     </button>
     <button class="tab" role="tab" id="tabCheck" aria-controls="panelCheck" aria-selected="false" data-tab="check">
-      <span data-i18n="tabCheck">Prüfen</span>
+      <span data-i18n="tabCheck">CLI</span>
     </button>
   </div>
 
@@ -611,6 +618,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px">
               <button class="btn sm ghost" id="btnImport" type="button" data-i18n="importPreset">Preset laden (.txt)</button>
               <input type="file" id="importFile" accept=".txt,.cfg,text/plain" hidden>
+              <button class="btn sm ghost" id="btnProjectExport" type="button" data-i18n="projectExport">Copter-Datei speichern (.json)</button>
+              <button class="btn sm ghost" id="btnProjectImport" type="button" data-i18n="projectImport">Copter-Datei öffnen (.json)</button>
+              <input type="file" id="projectFile" accept=".json,application/json" hidden>
               <button class="btn sm ghost" id="btnSectionsAll" type="button" data-i18n="sectionsAll">Alle an</button>
               <button class="btn sm ghost" id="btnSectionsNone" type="button" data-i18n="sectionsNone">Alle aus</button>
               <span class="hint" id="sectionCount" style="margin:0"></span>
@@ -624,11 +634,30 @@ input[type=range]{width:100%;accent-color:var(--accent)}
               </div>
               <p class="hint" id="hangarHint" data-i18n="hangarHint">Setzt Name, Größe und Flight Controller aus dem Hangar. Die Copter-Liste bleibt dort.</p>
             </div>
+            <div id="bfTabPicker" style="margin-top:10px">
+              <p data-i18n="bfTabsTitle" style="margin:0;font-weight:650">Betaflight-Tabs in dieser Datei</p>
+              <p class="hint" data-i18n="bfTabsHint" style="margin:6px 0"></p>
+              <div id="bfTabOptions" style="display:flex;gap:6px 12px;flex-wrap:wrap"></div>
+            </div>
           </div>
         </div>
 
         <div class="issues" id="issuesBox" style="margin-bottom:14px"></div>
 
+        <nav class="bftabs" role="tablist" data-i18n-aria="bfAreas" aria-label="Betaflight-Bereiche">
+          <button type="button" class="bftab" role="tab" id="bfTab_config" aria-controls="bfPanel_config" aria-selected="true" data-bftab="config" data-i18n="tabConfig">Konfiguration</button>
+          <button type="button" class="bftab" role="tab" id="bfTab_failsafe" aria-controls="bfPanel_failsafe" aria-selected="false" data-bftab="failsafe" data-i18n="tabFailsafe">Failsafe</button>
+          <button type="button" class="bftab" role="tab" id="bfTab_modes" aria-controls="bfPanel_modes" aria-selected="false" data-bftab="modes" data-i18n="tabModes">Modes</button>
+          <button type="button" class="bftab" role="tab" id="bfTab_adjustments" aria-controls="bfPanel_adjustments" aria-selected="false" data-bftab="adjustments" data-i18n="tabAdjustments">Adjustments</button>
+          <button type="button" class="bftab" role="tab" id="bfTab_osd" aria-controls="bfPanel_osd" aria-selected="false" data-bftab="osd" data-i18n="tabOsd">OSD</button>
+          <button type="button" class="bftab" role="tab" id="bfTab_rates" aria-controls="bfPanel_rates" aria-selected="false" data-bftab="rates" data-i18n="tabRates">Rateprofile</button>
+        </nav>
+        <div class="bfpanels">
+          <div class="bfpanel" id="bfPanel_config" role="tabpanel" aria-labelledby="bfTab_config" data-bftab="config">
+        <details class="sec" id="secFeatures" open>
+          <summary><span class="ico">G</span><h2 data-i18n="sectFeatures">Weitere Features</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><span data-i18n="shortFeatures">Features</span><input type="checkbox" data-section="features" checked></label><label class="sumtoggle" data-i18n-aria="sectToggleAria"><span data-i18n="shortExtra">Zusatz</span><input type="checkbox" data-section="extra" checked></label><span class="arrow">▶</span></summary>
+          <div class="body" id="featuresBody"></div>
+        </details>
         <details class="sec" id="secBeeper" open>
           <summary><span class="ico">A</span><h2 data-i18n="secBeeper">Beeper</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="beeper" checked></label> <span class="arrow">▶</span></summary>
           <div class="body">
@@ -637,6 +666,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
         </details>
 
+          </div>
+          <div class="bfpanel" id="bfPanel_failsafe" role="tabpanel" aria-labelledby="bfTab_failsafe" data-bftab="failsafe" hidden>
+        <details class="sec" id="secVtx">
+          <summary><span class="ico">F</span><h2 data-i18n="secVtx">Failsafe</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="failsafe" checked></label> <span class="arrow">▶</span></summary>
+          <div class="body" id="vtxBody"></div>
+        </details>
+
+          </div>
+          <div class="bfpanel" id="bfPanel_modes" role="tabpanel" aria-labelledby="bfTab_modes" data-bftab="modes" hidden>
         <details class="sec" id="secModes" open>
           <summary><span class="ico">B</span><h2 data-i18n="secModes">Modes &amp; Kanäle</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="modes" checked></label> <span class="arrow">▶</span></summary>
           <div class="body">
@@ -650,6 +688,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
         </details>
 
+          </div>
+          <div class="bfpanel" id="bfPanel_adjustments" role="tabpanel" aria-labelledby="bfTab_adjustments" data-bftab="adjustments" hidden>
+        <details class="sec" id="secAdj" open>
+          <summary><span class="ico">D</span><h2 data-i18n="secAdj">Adjustments</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="adj" checked></label> <span class="arrow">▶</span></summary>
+          <div class="body">
+            <p class="hint" style="margin:0" data-i18n="adjHint">Vier Slots für Werte, die du im Flug über ein Poti oder einen Schalter verstellen willst. Jeder Slot braucht einen eigenen Kanal.</p>
+            <div id="adjBody" style="display:grid;gap:8px"></div>
+          </div>
+        </details>
+
+          </div>
+          <div class="bfpanel" id="bfPanel_osd" role="tabpanel" aria-labelledby="bfTab_osd" data-bftab="osd" hidden>
         <details class="sec" id="secOsd" open>
           <summary><span class="ico">C</span><h2 data-i18n="secOsd">OSD-Profile &amp; Viewer</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><span data-i18n="shortOsd">OSD</span><input type="checkbox" data-section="osd" checked></label><label class="sumtoggle" data-i18n-aria="sectToggleAria"><span data-i18n="shortAlarms">Alarme</span><input type="checkbox" data-section="alarms" checked></label> <span class="arrow">▶</span></summary>
           <div class="body">
@@ -750,14 +800,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
         </details>
 
-        <details class="sec" id="secAdj" open>
-          <summary><span class="ico">D</span><h2 data-i18n="secAdj">Adjustments</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="adj" checked></label> <span class="arrow">▶</span></summary>
-          <div class="body">
-            <p class="hint" style="margin:0" data-i18n="adjHint">Vier Slots für Werte, die du im Flug über ein Poti oder einen Schalter verstellen willst. Jeder Slot braucht einen eigenen Kanal.</p>
-            <div id="adjBody" style="display:grid;gap:8px"></div>
           </div>
-        </details>
-
+          <div class="bfpanel" id="bfPanel_rates" role="tabpanel" aria-labelledby="bfTab_rates" data-bftab="rates" hidden>
         <details class="sec" id="secRates" open>
           <summary><span class="ico">E</span><h2 data-i18n="secRates">Rates &amp; Expo</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="rates" checked></label> <span class="arrow">▶</span></summary>
           <div class="body">
@@ -801,15 +845,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
         </details>
 
-        <details class="sec" id="secVtx">
-          <summary><span class="ico">F</span><h2 data-i18n="secVtx">Failsafe</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="failsafe" checked></label> <span class="arrow">▶</span></summary>
-          <div class="body" id="vtxBody"></div>
-        </details>
-
-        <details class="sec" id="secFeatures" open>
-          <summary><span class="ico">G</span><h2 data-i18n="sectFeatures">Weitere Features</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><span data-i18n="shortFeatures">Features</span><input type="checkbox" data-section="features" checked></label><label class="sumtoggle" data-i18n-aria="sectToggleAria"><span data-i18n="shortExtra">Zusatz</span><input type="checkbox" data-section="extra" checked></label><span class="arrow">▶</span></summary>
-          <div class="body" id="featuresBody"></div>
-        </details>
+          </div>
+          <div id="bfExtraPanels"></div>
+        </div>
 
         <div class="sec">
           <div class="body" style="padding:13px 16px">
@@ -835,9 +873,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <button class="btn sm primary" id="btnCopy" type="button" data-i18n="copyCli">CLI kopieren</button>
             <button class="btn sm ghost" id="btnFile" type="button" data-i18n="saveFile">Als Datei</button>
           </div>
-          <button class="btn sm ghost" id="btnSerial" type="button" data-i18n="toFc">Auf Flight Controller schreiben</button>
-          <button class="btn sm ghost" id="btnShare" type="button" data-i18n="shareSnapshot">Für andere Apps bereitstellen</button>
-          <p class="hint" id="serialHint" style="margin:0"></p>
+            <p class="hint" data-i18n="manualPasteHint" style="margin:0">Empfohlen: CLI kopieren, im Betaflight-Configurator im CLI-Tab einfügen und `save` eingeben. Die direkte FC-Verbindung ist optional.</p>
+            <button class="btn sm ghost" id="btnSerial" type="button" data-i18n="toFc">Auf Flight Controller schreiben</button>
+            <button class="btn sm ghost" id="btnShare" type="button" data-i18n="shareSnapshot">Für andere Apps bereitstellen</button>
+            <p class="hint" id="serialHint" style="margin:0"></p>
         </div>
       </aside>
     </div>
@@ -896,13 +935,44 @@ var STR = {
   sub:["CLI-Generator · Beeper, Modes, OSD","CLI generator · beeper, modes, OSD","Generador CLI · beeper, modos, OSD"],
   theme:["Farbschema","Colour scheme","Esquema de color"],
   lang:["Sprache","Language","Idioma"],
-  tabBuild:["Preset-Ersteller","Preset builder","Creador de presets"],
-  tabCheck:["Prüfen","Validate","Validar"],
+  tabBuild:["Konfigurator","Configurator","Configurador"],
+  tabCheck:["CLI","CLI","CLI"],
+  bfAreas:["Betaflight-Bereiche","Betaflight sections","Secciones de Betaflight"],
+  tabConfig:["Konfiguration","Configuration","Configuración"],
+  tabFailsafe:["Failsafe","Failsafe","Failsafe"],
+  tabModes:["Modes","Modes","Modos"],
+  tabAdjustments:["Adjustments","Adjustments","Ajustes"],
+  tabOsd:["OSD","OSD","OSD"],
+  tabRates:["PID Tuning · Rateprofile","PID Tuning · Rate profile","PID Tuning · Perfil de rates"],
+  bfTabsTitle:["Betaflight-Tabs in dieser Datei","Betaflight tabs in this file","Pestañas de Betaflight en este archivo"],
+  bfTabsHint:["Wähle Tabs für diesen Copter. Nicht unterstützte Tabs sind Platzhalter und erzeugen keine CLI-Befehle.","Choose tabs for this copter. Unsupported tabs are placeholders and produce no CLI commands.","Elige pestañas para este copter. Las no compatibles son marcadores y no generan comandos CLI."],
+  bfTabUnsupported:["{tab} ist vorgemerkt, wird von FlowState aber noch nicht konfiguriert. Dafür werden keine Befehle geschrieben.","{tab} is listed, but FlowState does not configure it yet. No commands will be written for it.","{tab} está incluido, pero FlowState aún no lo configura. No se escribirán comandos para ello."],
+  bfTabMinimum:["Mindestens ein Tab muss ausgewählt bleiben.","At least one tab must remain selected.","Debe quedar al menos una pestaña seleccionada."],
+  noWritableTabs:["Keine schreibbaren Einstellungen ausgewählt. Wähle einen unterstützten Tab und mindestens einen Abschnitt.","No writable settings selected. Choose a supported tab and at least one section.","No hay ajustes escribibles seleccionados. Elige una pestaña compatible y al menos una sección."],
+  projectExport:["Copter-Datei speichern (.json)","Save copter file (.json)","Guardar archivo del copter (.json)"],
+  projectImport:["Copter-Datei öffnen (.json)","Open copter file (.json)","Abrir archivo del copter (.json)"],
+  projectSaved:["Copter-Datei gespeichert","Copter file saved","Archivo del copter guardado"],
+  projectImportOk:["Copter-Datei als eigenes Preset geladen","Copter file loaded as a separate preset","Archivo cargado como preset independiente"],
+  projectImportFail:["Keine gültige FlowState-Copter-Datei","Not a valid FlowState copter file","No es un archivo FlowState válido"],
+  tabSetup:["Setup","Setup","Setup"],
+  tabPorts:["Ports","Ports","Ports"],
+  tabPower:["Power & Battery","Power & Battery","Power & Battery"],
+  tabGps:["GPS","GPS","GPS"],
+  tabReceiver:["Receiver","Receiver","Receiver"],
+  tabMotors:["Motors","Motors","Motors"],
+  tabVtx:["VTX","VTX","VTX"],
+  tabLedstrip:["LED Strip","LED Strip","LED Strip"],
+  tabSensors:["Sensors","Sensors","Sensors"],
+  tabBlackbox:["Blackbox","Blackbox","Blackbox"],
+  tabCli:["CLI","CLI","CLI"],
+  tabPlaceholder:["Platzhalter","Placeholder","Marcador"],
+  tabFirmware:["Firmware Flasher","Firmware Flasher","Firmware Flasher"],
+  tabPresets:["Presets","Presets","Presets"],
   secBeeper:["Beeper","Beeper","Beeper"],
   secVtx:["Failsafe","Failsafe","Failsafe"],
   secExtra:["Zusätzlich","Extras","Extras"],
-  secModes:["Modes & Kanäle","Modes & channels","Modos y canales"],
-  secOsd:["OSD-Profile & Viewer","OSD profiles & viewer","Perfiles OSD y visor"],
+  secModes:["Modes","Modes","Modos"],
+  secOsd:["OSD","OSD","OSD"],
   secAdj:["Adjustments","Adjustments","Adjustments"],
   modesHint:["Jede Zeile ist ein Modus aus dem Modes-Tab. Schalter, Bereich und Kanal legst du hier fest, nicht in der Funke.","Each row is a mode from the Modes tab. Switch, range and channel are set here, not on the radio.","Cada fila es un modo de la pestaña Modes. Interruptor, rango y canal se definen aquí, no en la emisora."],
   modesNote:["Die AUX-Kanäle müssen in der Funke (EdgeTX/OpenTX) auf Schalter gelegt sein, sonst passiert auf der FC nichts.","The AUX channels must be mapped to switches on the radio (EdgeTX/OpenTX), otherwise nothing happens on the FC.","Los canales AUX deben estar en interruptores de la emisora (EdgeTX/OpenTX), si no en la FC no pasa nada."],
@@ -1012,7 +1082,7 @@ var STR = {
   osdDefAltitude:["Standard: AGL mit 1 Dezimalstelle","Default: AGL with 1 decimal","Predeterminado: AGL con 1 decimal"],
   osdDefGps:["Standard: 7 Dezimalstellen","Default: 7 decimals","Predeterminado: 7 decimales"],
   osdDefVtx:["Standard: Band:Kanal:Leistung:Bit","Default: band:channel:power:bit","Predeterminado: banda:canal:potencia:bit"],
-  sectFeatures:["Weitere Features","Other features","Otras funciones"],
+  sectFeatures:["Features","Features","Funciones"],
   sectBeeper:["Beeper","Beeper","Beeper"],
   sectModes:["Modes & Kanäle","Modes & channels","Modos y canales"],
   sectOsd:["OSD-Profile & Positionen","OSD profiles & positions","Perfiles OSD y posiciones"],
@@ -1021,7 +1091,7 @@ var STR = {
   sectAdj:["Adjustments","Adjustments","Ajustes"],
   sectFailsafe:["Failsafe","Failsafe","Failsafe"],
   sectExtra:["Zusätzliche Einstellungen","Additional settings","Ajustes adicionales"],
-  secRates:["Rates & Expo","Rates & expo","Rates y expo"],
+  secRates:["Rateprofile","Rate profile","Perfil de rates"],
   rateType:["Rate-Modus","Rate mode","Modo de rates"],
   rateProfile:["Rate-Profil","Rate profile","Perfil de rates"],
   rateProfileHint:["Vier Rate-Profile (CLI 0–3). Der Schalter im Flug kann auf ein leeres Profil zeigen – deshalb den aktuellen Satz auf alle schreiben.","Four rate profiles (CLI 0–3). A switch in flight may point at an empty profile – write the current set to all of them.","Cuatro perfiles de rates (CLI 0–3). Un interruptor en vuelo puede apuntar a un perfil vacío: escribe el ajuste actual en todos."],
@@ -1061,6 +1131,7 @@ var STR = {
   osdNote:["Hinweis: Das Umschalten der OSD-Profile im Flug erfordert die Zuweisung eines AUX-Kanals in deiner Funke (EdgeTX/OpenTX) auf „OSD Profile“.","Note: switching OSD profiles in flight needs a spare AUX channel in your radio (EdgeTX/OpenTX) mapped to “OSD Profile”.","Nota: cambiar de perfil OSD en vuelo requiere un canal AUX en tu emisora (EdgeTX/OpenTX) asignado a “OSD Profile”."],
   cliTitle:["CLI","CLI","CLI"],
   copyCli:["CLI kopieren","Copy CLI","Copiar CLI"],
+  manualPasteHint:["Empfohlen: CLI kopieren, im Betaflight-Configurator im CLI-Tab einfügen und `save` eingeben. Die direkte FC-Verbindung ist optional.","Recommended: copy the CLI, paste it into the CLI tab in Betaflight Configurator, then enter `save`. A direct FC connection is optional.","Recomendado: copia la CLI, pégala en la pestaña CLI de Betaflight Configurator y escribe `save`. La conexión directa a la FC es opcional."],
   saveFile:["Als Datei","Save file","Guardar archivo"],
   toFc:["Auf Flight Controller schreiben","Write to flight controller","Escribir en la controladora"],
   saveModel:["Preset speichern","Save preset","Guardar preset"],
@@ -1087,10 +1158,18 @@ var STR = {
   saved:["Gespeichert","Saved","Guardado"],
   copied:["Kopiert","Copied","Copiado"],
   copyFail:["Kopieren ging nicht – bitte von Hand markieren.","Copy failed – please select by hand.","No se pudo copiar – selecciona a mano."],
-  serialNo:["Dieser Browser kann kein USB (Web Serial). Chrome oder Edge am Desktop nehmen – oder die Datei speichern und im Configurator einfügen.","This browser cannot do USB (Web Serial). Use Chrome or Edge on desktop – or save the file and paste it in the configurator.","Este navegador no puede con USB (Web Serial). Usa Chrome o Edge en escritorio – o guarda el archivo y pégalo en el configurador."],
-  serialAsk:["Port wählen – das ist die Flight Controller.","Pick the port – that is the flight controller.","Elige el puerto – esa es la controladora."],
-  serialOpen:["Verbunden, schreibe …","Connected, writing …","Conectado, escribiendo …"],
-  serialDone:["Geschrieben. Die FC startet neu – Werte im Configurator gegenprüfen.","Written. The FC reboots – verify the values in the configurator.","Escrito. La FC reinicia – verifica los valores en el configurador."],
+  serialNo:["Kein Web Serial. Datei speichern, in BF unter CLI einfügen und danach save eingeben.","No Web Serial. Save the file, paste it in BF's CLI tab, then type save.","Sin Web Serial. Guarda el archivo, pégalo en la CLI de BF y escribe save."],
+  serialAsk:["Port wählen – das ist die FC. Der BF-Configurator muss getrennt sein.","Pick the port – that is the FC. The BF configurator must be disconnected.","Elige el puerto – esa es la FC. El configurador de BF debe estar desconectado."],
+  serialConfirm:["CLI jetzt auf die FC schreiben? Der BF-Configurator muss getrennt sein. Nach save startet die FC neu.","Write the CLI to the FC now? Disconnect the BF configurator first. The FC reboots after save.","¿Escribir la CLI en la FC ahora? Desconecta primero el configurador de BF. La FC reinicia tras save."],
+  serialOpen:["Port offen, CLI wird gestartet …","Port open, starting CLI …","Puerto abierto, iniciando CLI …"],
+  serialProgress:["Schreibe {a} / {b} …","Writing {a} / {b} …","Escribiendo {a} / {b} …"],
+  serialCli:["CLI-Modus nicht erkannt. Port prüfen und erneut versuchen.","CLI mode not detected. Check the port and try again.","No se detectó el modo CLI. Revisa el puerto e inténtalo de nuevo."],
+  serialVersionFail:["Betaflight-Version nicht lesbar. Es wurden keine Einstellungen geschrieben.","Could not read the Betaflight version. No settings were written.","No se pudo leer la versión de Betaflight. No se escribieron ajustes."],
+  serialOld:["Betaflight {v} erkannt; dieser Schreibweg verlangt 4.3 oder neuer. Es wurden keine Einstellungen geschrieben.","Betaflight {v} detected; this write path requires 4.3 or later. No settings were written.","Betaflight {v} detectado; esta vía requiere 4.3 o posterior. No se escribieron ajustes."],
+  serialTimeout:["Keine CLI-Antwort nach „{line}“. Schreiben gestoppt.","No CLI response after “{line}”. Writing stopped.","Sin respuesta CLI después de “{line}”. Escritura detenida."],
+  serialBad:["Zeile {a} abgelehnt: {b} – Schreiben gestoppt.","Line {a} rejected: {b} – writing stopped.","Línea {a} rechazada: {b} – escritura detenida."],
+  serialDone:["FC hat save bestätigt und startet neu. Nach dem Neustart Einstellungen prüfen.","The FC acknowledged save and is rebooting. Verify settings after reconnecting.","La FC confirmó save y se reinicia. Verifica los ajustes al reconectar."],
+  serialUnconfirmed:["Befehle wurden angenommen, aber save/Neustart nicht bestätigt. FC neu verbinden und Werte prüfen; bis dahin nicht fliegen.","Commands were accepted, but save/reboot was not confirmed. Reconnect and verify the values; do not fly until checked.","Se aceptaron los comandos, pero no se confirmó save/reinicio. Reconecta y verifica los valores; no vueles hasta comprobarlos."],
   serialFail:["Schreiben abgebrochen oder fehlgeschlagen.","Writing cancelled or failed.","Escritura cancelada o fallida."],
   noName:["Bitte einen Namen eintragen.","Please enter a name.","Escribe un nombre."],
   fileFail:["Datei nicht lesbar","File not readable","Archivo ilegible"],
@@ -1652,7 +1731,7 @@ var HUB_THEME_KEY = "flowstate-theme";
 var HUB_LANG_KEY = "flowstate-lang";
 /* Copter-Liste des Hangars. Wird nur gelesen, nie geschrieben. */
 var HANGAR_KEY = "flowstate.hangar.v1";
-var VER = "0.2.0-beta.7";
+var VER = "0.2.0-beta.10";
 var THEMES = { ocean:1, sand:1, drakn:1 };
 var LANGS = ["de","en","es"];
 
@@ -1756,6 +1835,8 @@ function save(){
 }
 /* Ablage für andere Apps auf derselben Browser-Origin. Keine Synchro, kein Netz:
    nur ein gut lesbarer Schnappschuss unter einem festen localStorage-Key. */
+/* Ablage für andere Apps auf derselben Browser-Origin. Keine Synchro, kein Netz:
+   nur ein gut lesbarer Schnappschuss unter einem festen localStorage-Key. */
 function publishSnapshot(m, txt){
   if(!m) return false;
   /* Der Hangar liest diesen Datensatz. Die Copter-Kennung kommt mit, damit dort
@@ -1850,9 +1931,9 @@ function copyText(txt, msg){
   }
   fallback();
 }
-function download(name, text){
+function download(name, text, mime){
   try{
-    var blob = new Blob([text], { type:"text/plain;charset=utf-8" });
+    var blob = new Blob([text], { type:(mime || "text/plain")+";charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = name;
@@ -1888,6 +1969,31 @@ var SECTION_KEYS = [
   { k:"failsafe", t:"sectFailsafe" },
   { k:"extra",    t:"sectExtra" }
 ];
+/* Common Betaflight Configurator areas. Only supported entries write CLI;
+   all others are explicit placeholders so a project can track desired tabs. */
+var BF_TAB_CATALOG = [
+  {k:"setup",t:"tabSetup"},{k:"ports",t:"tabPorts"},{k:"config",t:"tabConfig",panel:"config"},
+  {k:"failsafe",t:"tabFailsafe",panel:"failsafe"},{k:"power",t:"tabPower"},{k:"gps",t:"tabGps"},{k:"receiver",t:"tabReceiver"},
+  {k:"modes",t:"tabModes",panel:"modes"},{k:"adjustments",t:"tabAdjustments",panel:"adjustments"},
+  {k:"osd",t:"tabOsd",panel:"osd"},{k:"motors",t:"tabMotors"},{k:"vtx",t:"tabVtx"},{k:"ledstrip",t:"tabLedstrip"},
+  {k:"sensors",t:"tabSensors"},
+  {k:"blackbox",t:"tabBlackbox"},{k:"pid",t:"tabRates",panel:"rates"},{k:"cli",t:"tabCli"},
+  {k:"firmware",t:"tabFirmware"},{k:"presets",t:"tabPresets"}
+];
+var BF_DEFAULT_TABS = ["config","failsafe","modes","adjustments","osd","pid"];
+function normalizeBfTabs(raw){
+  var known = BF_TAB_CATALOG.map(function(x){ return x.k; });
+  if(!Array.isArray(raw)) return BF_DEFAULT_TABS.slice();
+  var selected = {};
+  raw.forEach(function(k){ if(known.indexOf(k)>-1) selected[k]=true; });
+  var out = BF_TAB_CATALOG.filter(function(x){ return selected[x.k]; }).map(function(x){ return x.k; });
+  return out.length ? out : BF_DEFAULT_TABS.slice();
+}
+function bfTabEnabled(m,k){ return normalizeBfTabs(m && m.bfTabs).indexOf(k)>-1; }
+function tabForSection(k){
+  return {features:"config",extra:"config",beeper:"config",failsafe:"failsafe",modes:"modes",
+          adj:"adjustments",osd:"osd",alarms:"osd",rates:"pid"}[k] || "";
+}
 function blankSections(){
   var o = {};
   SECTION_KEYS.forEach(function(x){ o[x.k] = true; });
@@ -1904,7 +2010,7 @@ function sectionOn(m, k){
   return !m || !m.sections || m.sections[k] !== false;
 }
 function blankModel(){
-  return { id:uid(), name:"", size:"", fc:"", notes:"", hangarId:"", sections:blankSections(),
+  return { id:uid(), name:"", size:"", fc:"", notes:"", hangarId:"", bfTabs:BF_DEFAULT_TABS.slice(), sections:blankSections(),
            beep:blankBeeper(),
            modes:DEF_MODES.map(function(x){ return { id:x.id, ch:x.ch, lo:x.lo, hi:x.hi }; }),
            prof:[1],
@@ -2007,6 +2113,7 @@ function normalizeModel(m){
   m.rates = normalizeRates(m.rates);
   m.video = videoDef(m.video).k;
   m.sections = normalizeSections(m.sections);
+  m.bfTabs = normalizeBfTabs(m.bfTabs);
   m.fs = ["DROP","AUTO-LAND","GPS-RESCUE"].indexOf(m.fs) > -1 ? m.fs : "DROP";
   m.craft = String(m.craft || "").slice(0, 16);
   var oe = m.osdExtra && typeof m.osdExtra === "object" ? m.osdExtra : {};
@@ -2037,7 +2144,7 @@ function normalizeModel(m){
 
 /* ============================================================
    OSD: Position, Profil-Bits, Zeilen
-   pos = x | (y << 6) | (bits << 11)   - 6 Bit x, 5 Bit y, Bit 11-13 = Profil 1/2/3
+   pos = X[0..4] | XHD[10] | Y[5..9] | profiles[11..13] (Betaflight 4.4+)
    bits 7 = auf allen drei Profilen sichtbar.
    ============================================================ */
 /* Koordinaten gehören immer zum gewählten Canvas; die CLI speichert x/y. */
@@ -2083,8 +2190,10 @@ function osdLines(model){
     if(!posEl || !on.length) return;
     var bits = on.length > 1 ? 7 : ({ 1:1, 2:2, 3:4 })[on[0]];
     var c = clampCel(posEl.x, posEl.y, el, grid);
-    out.push({ key:el.k, x:c.x, y:c.y, prof:bits, profs:on,
-               pos:c.x + (c.y << 6) + (bits << 11) });
+      /* Betaflight: X bits 0-4 + HD-X bit 10, Y bits 5-9,
+         OSD-profile visibility bits 11-13. */
+      out.push({ key:el.k, x:c.x, y:c.y, prof:bits, profs:on,
+               pos:(c.x & 31) | ((c.x & 32) << 5) | (c.y << 5) | (bits << 11) });
   });
   return out;
 }
@@ -2092,15 +2201,17 @@ function osdPlan(model){ return osdLines(model); }
 
 /* ============================================================
    Modes, Adjustments: Zeilen
-   aux <index> <mode> <auxKanal 0-11> <start> <ende> <logik> <verknüpft>
+   aux <index> <mode> <auxKanal 0-11> <start> <ende> <logic> (Betaflight CLI)
    Leerzeilen explizit, damit kein alter Schalter stehen bleibt.
    ============================================================ */
 function modeLines(model){
   var out = [], rows = model.modes || [];
   for(var i = 0; i < 16; i++){
     var r = rows[i];
-    out.push(r ? "aux " + i + " " + r.id + " " + r.ch + " " + r.lo + " " + r.hi + " 0 0"
-               : "aux " + i + " 0 0 900 900 0 0");
+    /* Betaflight CLI: aux <index> <mode> <aux> <start> <end> <logic>.
+       Zwei frühere Zusatz-Nullen waren keine gültigen CLI-Argumente. */
+    out.push(r ? "aux " + i + " " + r.id + " " + r.ch + " " + r.lo + " " + r.hi + " 0"
+               : "aux " + i + " 0 0 900 900 0");
   }
   return out;
 }
@@ -2135,10 +2246,13 @@ function cliFor(model){
   out.push("# " + new Date().toISOString().slice(0, 16).replace("T", " "));
   out.push("");
   var fx = model.extra || DEF_EXTRA;
-  var on = function(k){ return sectionOn(model, k); };
+  var on = function(k){
+    var tab = tabForSection(k);
+    return sectionOn(model, k) && (!tab || bfTabEnabled(model, tab));
+  };
 
   if(on("features")){
-    out.push("# Weitere Features");
+    out.push("# Features");
     FEATURE_KEYS.forEach(function(k){
       out.push("feature " + (fx.feat && fx.feat[k] ? "" : "-") + k);
     });
@@ -2216,7 +2330,8 @@ function cliFor(model){
     out.push("set vbat_warning_cell_voltage = " + fx.vbatWarn);
     out.push("");
   }
-  out.push("save");
+  var hasWrite = out.some(function(line){ return line && line.charAt(0) !== "#"; });
+  out.push(hasWrite ? "save" : "# No writable settings selected");
   return out.join("\n") + "\n";
 }
 
@@ -2357,7 +2472,7 @@ function detectSections(p, raw){
 }
 function modelFromCli(text, nameHint){
   var p = parseDiff(text), m = blankModel(), raw = String(text || ""), s = p.set;
-  var skip = /^(CLI Preset generated|Presets|\d{4}-\d{2}-\d{2}|Beeper|Modes|OSD|Rates|Adjustments|Failsafe|Weitere Features|Zusätzliche Einstellungen|OSD-Alarme|Freigabe & Ausrichtung)/;
+  var skip = /^(CLI Preset generated|FlowState Presets|Presets|\d{4}-\d{2}-\d{2}|Beeper|Modes|OSD|Rates|Adjustments|Failsafe|Features|Weitere Features|Zusätzliche Einstellungen|OSD-Alarme|Freigabe & Ausrichtung)/;
   var named = "";
   raw.split(/\r?\n/).forEach(function(line){
     var l = line.trim();
@@ -2524,7 +2639,7 @@ function validate(text, model){
       out.push({ k:"warn", t:"GPS RESCUE", d:["als Failsafe-Verfahren gesetzt, aber auf keinem AUX-Kanal – ohne Schalter kommst du nur über den Failsafe heran.",
                       "set as the failsafe procedure, but on no AUX channel – without a switch you can only trigger it by failsafe.",
                       "configurado como failsafe, pero en ningún canal AUX – sin interruptor solo entra por failsafe."] });
-      missing.push("aux 4 46 2 1700 2100 0 0");
+      missing.push("aux 4 46 2 1700 2100 0");
     }
   }else{
     out.push({ k:"ok", t:"failsafe_procedure = " + String(fs).toUpperCase(), d:["gesetzt.", "set.", "configurado."] });
@@ -2537,7 +2652,7 @@ function validate(text, model){
     out.push({ k:"bad", t:"ARM", d:["auf keinem AUX-Kanal – kein Bereich zum Freigeben. Ohne das startet der Copter nur per Stick-Kombination.",
                     "on no AUX channel – switch arming is missing. Without it the quad only arms by stick command.",
                     "en ningún canal AUX – falta el armado por interruptor. Sin eso solo arma con la combinación de sticks."] });
-    missing.push("aux 0 0 0 900 1300 0 0");
+    missing.push("aux 0 0 0 900 1300 0");
   }else{
     out.push({ k:"ok", t:"ARM", d:["auf AUX " + (arm.ch + 1) + " zwischen " + arm.lo + " und " + arm.hi + ".",
                     "on AUX " + (arm.ch + 1) + " between " + arm.lo + " and " + arm.hi + ".",
@@ -2600,8 +2715,8 @@ function validate(text, model){
    Rendern: Ersteller
    ============================================================ */
 function renderPresetName(){
-  var m = curModel();
-  $("f_preset").value = m ? (m.name || "") : "";
+  var m=curModel();
+  $("f_preset").value=m?(m.name||""):"";
 }
 function pwmRow(lo, hi){
   var l = (lo - 900) / 1200 * 100, w = (hi - lo) / 1200 * 100;
@@ -2687,7 +2802,7 @@ function renderModes(){
         '</div>' +
         '<div class="pwmvals"><span>900</span><span>1500</span><span>2100</span></div>' +
       '</div>' +
-      '<div class="cmd">aux ' + i + ' ' + r.id + ' ' + r.ch + ' ' + r.lo + ' ' + r.hi + ' 0 0</div>' +
+      '<div class="cmd">aux ' + i + ' ' + r.id + ' ' + r.ch + ' ' + r.lo + ' ' + r.hi + ' 0</div>' +
     '</div>';
   }).join("") || '<p class="hint" style="margin:0">' + esc(T("noModes")) + '</p>';
 }
@@ -3141,13 +3256,15 @@ function renderCli(){
     box.hidden = true;
   }
   var ok = !!(navigator.serial);
-  $("serialHint").textContent = ok ? "" : T("serialNo");
+  $("serialHint").textContent = ok ? T("serialAsk") : T("serialNo");
   $("btnSerial").disabled = !ok;
   if(hintsArmed && m) publishSnapshot(m, txt);
 }
 function renderAll(){
   renderPresetName();
   renderHangarTake();
+  renderBfTabs();
+  renderBfTabOptions();
   renderSections();
   renderBeeperBody();
   renderModes();
@@ -3205,6 +3322,36 @@ function runValidate(){
 function fileName(m){
   return "flowstate-preset-" + slug(m && m.name) + ".txt";
 }
+function projectFileName(m){ return "flowstate-copter-" + slug(m && m.name) + ".flowstate.json"; }
+function saveProjectFile(){
+  var m=curModel(); if(!m) return;
+  var doc={format:"FlowStatePreset",schemaVersion:1,appVersion:VER,updatedAt:new Date().toISOString(),model:clone(m)};
+  var ok=download(projectFileName(m),JSON.stringify(doc,null,2),"application/json");
+  toast(ok?T("projectSaved"):T("fileFail"),ok?"ok":"bad");
+}
+function importProjectFile(file){
+  var r=new FileReader();
+  r.onerror=function(){ toast(T("projectImportFail"),"bad"); };
+  r.onload=function(){
+    try{
+      var doc=JSON.parse(String(r.result||""));
+      if(!doc||doc.format!=="FlowStatePreset"||doc.schemaVersion!==1||!doc.model) throw new Error("format");
+      var m=normalizeModel(doc.model); if(!m) throw new Error("model");
+      m.updatedAt=Date.now();
+      var at=-1;
+      for(var i=0;i<data.models.length;i++){
+        if(data.models[i].id===m.id || (m.name && m.fc && data.models[i].name===m.name && data.models[i].fc===m.fc)){ at=i; break; }
+      }
+      if(at>=0){ m.id=data.models[at].id; data.models[at]=m; }
+      else { if(getModel(m.id)) m.id=uid(); data.models.push(m); }
+      prefs.lastModel=m.id; osdSel=null;
+      if(!save()) throw new Error("storage");
+      savePrefs(false); hintsArmed=true; renderAll(); applyLang();
+      toast(T("projectImportOk"),"ok");
+    }catch(e){ toast(T("projectImportFail"),"bad"); }
+  };
+  r.readAsText(file);
+}
 function saveCliFile(){
   var m = curModel();
   var ok = download(fileName(m), cliFor(m));
@@ -3214,38 +3361,101 @@ function saveCliFile(){
    Bewusst mit Rückfrage und ohne Automatik - ein falscher Klick soll nicht schreiben. */
 function writeSerial(){
   if(!("serial" in navigator)){ toast(T("serialNo"), "bad"); return; }
-  var m = curModel();
-  var txt = cliFor(m);
-  var port, writer;
-  navigator.serial.requestPort().then(function(p){
-    port = p;
-    return port.open({ baudRate:115200 });
-  }).then(function(){
-    writer = port.writable.getWriter();
-    var enc = new TextEncoder();
-    $("serialHint").textContent = T("serialOpen");
-    /* Schrittweise senden: die FC-Konsole verschluckt große Blöcke. */
-    var lines = txt.split("\n"), i = 0;
-    function next(){
-      if(i >= lines.length) return Promise.resolve();
-      var chunk = lines[i++] + "\n";
-      return writer.write(enc.encode(chunk)).then(function(){
-        return new Promise(function(r){ setTimeout(r, 30); });
-      }).then(next);
+  if(!confirm(T("serialConfirm"))) return;
+  var m=curModel(), txt=cliFor(m);
+  var cmds=txt.split(/\r?\n/).map(function(x){ return x.trim(); })
+    .filter(function(x){ return x && x.charAt(0)!=="#" && !/^save\b/i.test(x); });
+  if(!cmds.length){ toast(T("noWritableTabs"),"bad"); return; }
+  var total=cmds.length+1, port, writer, reader, dec, rx="", allRx="", streamEnded=false, cliStarted=false;
+  function write(str){ return writer.write(new TextEncoder().encode(str)); }
+  function promptSeen(){ return /#[ \t]*(?:\r?\n)?$/.test(rx); }
+  function poll(test,ms){
+    return new Promise(function(resolve){
+      var t0=Date.now();
+      (function tick(){
+        if(test()) return resolve(true);
+        if(Date.now()-t0>=ms) return resolve(false);
+        setTimeout(tick,20);
+      })();
+    });
+  }
+  function waitPrompt(ms){ return poll(promptSeen,ms); }
+  function pump(){
+    if(!reader) return Promise.resolve();
+    return reader.read().then(function(r){
+      if(r.done){ streamEnded=true; return; }
+      var part=dec.decode(r.value,{stream:true}); rx+=part; allRx+=part;
+      if(rx.length>16000) rx=rx.slice(-8000);
+      if(allRx.length>32000) allRx=allRx.slice(-16000);
+      return pump();
+    }).catch(function(){ streamEnded=true; });
+  }
+  function sendLine(line){
+    rx="";
+    return write(line+"\n").then(function(){ return waitPrompt(1800); }).then(function(ok){
+      if(!ok) throw new Error(T("serialTimeout").replace("{line}",line));
+      var bad=rx.match(/unknown command|invalid (?:name|value)|parse error|error|not found|failed/i);
+      if(bad) throw new Error(TX("serialBad",lgi()).replace("{a}",line).replace("{b}",bad[0]));
+    });
+  }
+  function release(){
+    try{ if(reader) reader.cancel(); }catch(e){}
+    try{ if(writer) writer.releaseLock(); }catch(e){}
+    try{ if(reader) reader.releaseLock(); }catch(e){}
+    try{ if(port) port.close(); }catch(e){}
+  }
+  function abortAndRelease(){
+    if(cliStarted && writer){
+      var exitWrite;
+      try{ exitWrite=writer.write(new TextEncoder().encode("exit\n")); }
+      catch(e){ release(); return Promise.resolve(); }
+      return Promise.resolve(exitWrite).catch(function(){}).then(function(){
+        return new Promise(function(resolve){ setTimeout(resolve,250); });
+      }).then(release);
     }
-    return next();
+    release(); return Promise.resolve();
+  }
+  navigator.serial.requestPort().then(function(p){
+    port=p; return port.open({baudRate:115200});
   }).then(function(){
-    try{ writer.releaseLock(); }catch(e){}
-    return port.close();
+    writer=port.writable.getWriter(); reader=port.readable.getReader(); dec=new TextDecoder(); pump();
+    $("serialHint").textContent=T("serialOpen")+" "+T("serialAsk");
+    rx="";
+    return write("\n#\n");
+  }).then(function(){ return waitPrompt(2500); }).then(function(ok){
+    if(!ok) throw new Error(T("serialCli"));
+    cliStarted=true;
+    var chain=sendLine("version").then(function(){
+      var mv=rx.match(/Betaflight[^\r\n]*?\b(\d+)\.(\d+)(?:\.(\d+))?/i);
+      if(!mv) throw new Error(T("serialVersionFail"));
+      var major=Number(mv[1]), minor=Number(mv[2]), ver=mv[1]+"."+mv[2]+(mv[3]?"."+mv[3]:"");
+      if(major<4 || (major===4 && minor<3)) throw new Error(T("serialOld").replace("{v}",ver));
+    });
+    cmds.forEach(function(line,idx){
+      chain=chain.then(function(){
+        $("serialHint").textContent=TX("serialProgress",lgi()).replace("{a}",idx+1).replace("{b}",total);
+        return sendLine(line);
+      });
+    });
+    return chain;
   }).then(function(){
-    $("serialHint").textContent = T("serialDone");
-    toast(T("serialDone"), "ok");
+    $("serialHint").textContent=TX("serialProgress",lgi()).replace("{a}",total).replace("{b}",total);
+    rx="";
+    return write("save\n");
+  }).then(function(){
+    /* save reboots the FC; the final response may be a prompt, a reboot message,
+       or the USB stream closing. Never label an unacknowledged write as saved. */
+    return poll(function(){ return streamEnded || /(?:^|\r?\n)(?:saving|saved|reboot(?:ing)?|restarting)\b/i.test(allRx); },4500);
+  }).then(function(confirmed){
+    release();
+    var msg=confirmed?T("serialDone"):T("serialUnconfirmed");
+    $("serialHint").textContent=msg; toast(msg,confirmed?"ok":"bad");
   }).catch(function(e){
-    if(e && e.name === "NotFoundError"){ $("serialHint").textContent = ""; return; }
-    try{ if(writer) writer.releaseLock(); }catch(x){}
-    try{ if(port) port.close(); }catch(x){}
-    $("serialHint").textContent = T("serialFail");
-    toast(T("serialFail"), "bad");
+    return abortAndRelease().then(function(){
+      if(e&&e.name==="NotFoundError"){ $("serialHint").textContent=T("serialAsk"); return; }
+      var msg=e&&e.message?e.message:T("serialFail");
+      $("serialHint").textContent=msg; toast(msg,"bad");
+    });
   });
 }
 
@@ -3393,7 +3603,7 @@ $("osdList").addEventListener("dblclick", function(ev){
 var _rsz = null;
 window.addEventListener("resize", function(){
   clearTimeout(_rsz);
-  _rsz = setTimeout(function(){ if($("panelBuild") && !$("panelBuild").hidden) renderOsd(); }, 140);
+  _rsz = setTimeout(function(){ if($("panelBuild") && !$("panelBuild").hidden && bfTabCurrent === "osd") renderOsd(); }, 140);
 });
 
 /* Modus hinzufügen */
@@ -3415,6 +3625,53 @@ $("btnAddMode").addEventListener("click", function(){
 /* ============================================================
    Tabs / Sprache / Theme
    ============================================================ */
+var bfTabCurrent = "config";
+var BF_TABS = BF_TAB_CATALOG.map(function(x){ return x.k; });
+function bfCatalog(k){
+  var found = null;
+  BF_TAB_CATALOG.forEach(function(x){ if(x.k===k) found=x; });
+  return found;
+}
+function renderBfTabs(){
+  var m=curModel(), nav=document.querySelector(".bftabs"), extra=$("bfExtraPanels");
+  if(!m || !nav || !extra) return;
+  var keys=normalizeBfTabs(m.bfTabs), buttons=[], panels=[];
+  keys.forEach(function(k){
+    var info=bfCatalog(k); if(!info) return;
+    var panelKey=info.panel || "extra_"+k;
+    var label=esc(T(info.t));
+    buttons.push('<button type="button" class="bftab" role="tab" id="bfTab_'+k+'" aria-controls="bfPanel_'+panelKey+'" aria-selected="false" data-bftab="'+k+'">'+label+'</button>');
+    if(!info.panel){
+      panels.push('<div class="bfpanel" id="bfPanel_extra_'+k+'" role="tabpanel" aria-labelledby="bfTab_'+k+'" data-bftab="'+k+'" hidden><div class="sec"><div class="body"><h2>'+label+'</h2><p class="hint">'+esc(T("bfTabUnsupported").replace("{tab}",T(info.t)))+'</p></div></div></div>');
+    }
+  });
+  nav.innerHTML=buttons.join("");
+  extra.innerHTML=panels.join("");
+  if(keys.indexOf(bfTabCurrent)<0) bfTabCurrent=keys[0] || "config";
+  setBfTab(bfTabCurrent);
+}
+function renderBfTabOptions(){
+  var m=curModel(),box=$("bfTabOptions"); if(!m||!box) return;
+  var chosen=normalizeBfTabs(m.bfTabs);
+  box.innerHTML=BF_TAB_CATALOG.map(function(x){
+    var checked=chosen.indexOf(x.k)>-1;
+    return '<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px">'+
+      '<input type="checkbox" data-bf-tab="'+x.k+'"'+(checked?' checked':'')+'>'+esc(T(x.t))+
+      (x.panel?'':' <span class="hint" style="margin:0">· '+esc(T("tabPlaceholder"))+'</span>')+'</label>';
+  }).join("");
+}
+function setBfTab(name){
+  var m=curModel(), keys=m?normalizeBfTabs(m.bfTabs):BF_DEFAULT_TABS;
+  if(keys.indexOf(name)<0) name=keys[0]||"config";
+  bfTabCurrent=name;
+  BF_TABS.forEach(function(k){
+    var info=bfCatalog(k), panelKey=info && info.panel ? info.panel : "extra_"+k;
+    var p=$("bfPanel_"+panelKey), b=$("bfTab_"+k);
+    if(p){ p.hidden=(k!==name); p.setAttribute("aria-labelledby","bfTab_"+k); }
+    if(b) b.setAttribute("aria-selected",k===name?"true":"false");
+  });
+  if(name==="osd") setTimeout(function(){ if($("bfPanel_osd")&&!$("bfPanel_osd").hidden) renderOsd(); },0);
+}
 function setTab(name){
   prefs.tab = name;
   savePrefs(false);
@@ -3465,6 +3722,9 @@ document.addEventListener("click", function(e){
     if(tn === "check") showHints();
     return;
   }
+
+  var bt = e.target.closest && e.target.closest(".bftabs [data-bftab]");
+  if(bt){ setBfTab(bt.getAttribute("data-bftab")); return; }
 
   var th = e.target.closest && e.target.closest(".swatches [data-theme]");
   if(th){ prefs.theme = th.getAttribute("data-theme"); savePrefs(true); applyTheme(); return; }
@@ -3663,7 +3923,7 @@ document.addEventListener("input", function(e){
       if(track && !mk){ var pr2 = pwmRow(r.lo, r.hi); track.style.left = pr2.left + "%"; track.style.width = pr2.width + "%"; }
       var cmd = card.querySelector(".cmd");
       if(cmd){
-        cmd.textContent = mk ? ("aux " + i2 + " " + r.id + " " + r.ch + " " + r.lo + " " + r.hi + " 0 0")
+        cmd.textContent = mk ? ("aux " + i2 + " " + r.id + " " + r.ch + " " + r.lo + " " + r.hi + " 0")
                              : ("adjrange " + i2 + " 0 " + r.ch + " " + r.lo + " " + r.hi + " " + r.fn + " " + r.ch + " " +
                                 (r.abs ? r.center : 0) + " " + (r.abs ? r.scale : 0));
       }
@@ -3707,6 +3967,16 @@ document.addEventListener("change", function(e){
     setTimeout(function(){ renderSections(); renderCli(); renderIssues(); }, 0);
     return;
   }
+  var btkey = e.target.getAttribute && e.target.getAttribute("data-bf-tab");
+  if(btkey){
+    var tabs=normalizeBfTabs(m.bfTabs);
+    if(e.target.checked){ if(tabs.indexOf(btkey)<0) tabs.push(btkey); }
+    else tabs=tabs.filter(function(k){ return k!==btkey; });
+    if(!tabs.length){ e.target.checked=true; toast(T("bfTabMinimum"),"bad"); return; }
+    m.bfTabs=normalizeBfTabs(tabs); m.updatedAt=Date.now(); save(); renderAll(); renderCli();
+    if(tabs.indexOf(bfTabCurrent)<0) setBfTab(tabs[0]);
+    return;
+  }
   var eu = e.target.getAttribute && e.target.getAttribute("data-extrakey");
   if(eu === "units"){
     if(!m.osdExtra) m.osdExtra = clone(DEF_OSD_EXTRA);
@@ -3723,7 +3993,7 @@ document.addEventListener("change", function(e){
   if(e.target.id === "f_preset"){
     m.name = e.target.value.trim().slice(0, 60);
     m.updatedAt = Date.now();
-    save(); renderCli(); renderIssues();
+    save(); renderPresetName(); renderCli(); renderIssues();
     return;
   }
   if(e.target.id === "f_limitType"){
@@ -3843,6 +4113,11 @@ window.addEventListener("storage", function(e){
   if(e.key === HANGAR_KEY) renderHangarTake();
 });
 window.addEventListener("focus", renderHangarTake);
+$("btnProjectExport").addEventListener("click", saveProjectFile);
+$("btnProjectImport").addEventListener("click", function(){ $("projectFile").click(); });
+$("projectFile").addEventListener("change", function(e){
+  var f=e.target.files&&e.target.files[0]; e.target.value=""; if(f) importProjectFile(f);
+});
 $("importFile").addEventListener("change", function(e){
   var f = e.target.files && e.target.files[0];
   e.target.value = "";
