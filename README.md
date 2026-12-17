@@ -154,19 +154,19 @@ entscheidet die Browsersprache, sonst Deutsch. Fehlt ein einzelner Text in einer
 
 Getrennte Reihen je Programm, jede mit eigenem Release.
 
-| | [Hangar](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/v1.0.0-beta.5) | [Tuner](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/v4.8-alpha.8) | [Guide](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/v1.0.2-beta.22-es) | [Presets](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.10) | [OSD](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/osd-v0.1.0-beta.7) |
+| | [Hangar](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/v1.0.0-beta.5) | [Tuner](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/v4.8-alpha.8) | [Guide](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/v1.0.2-beta.22-es) | [Presets](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.11) | [OSD](https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/osd-v0.1.0-beta.7) |
 |---|---|---|---|---|---|
-| Version | `v1.0.0-beta.5` | `v4.8-alpha.8` | `v1.0.2-beta.22-es` | `v0.2.0-beta.10` | `v0.1.0-beta.7` |
+| Version | `v1.0.0-beta.5` | `v4.8-alpha.8` | `v1.0.2-beta.22-es` | `v0.2.0-beta.11` | `v0.1.0-beta.7` |
 | Kanal | Beta | Alpha | Beta | Beta | Beta |
 | Datum | 20.11.2026 | 20.11.2026 | 20.11.2026 | 20.11.2026 | 20.11.2026 |
 | Größe (Bytes) | 155.601 | 501.695 | 7.700.364 | 233.778 | 4.551.744 |
-| SHA-256 | `3ad9bec80430da0308da2539ee88507e794e83e4724526ddd8235437c16a29f5` | `898e8d39cd31ffcf615c761c769932ee076ee6ddd6b829f0c8b1fb929cd98fbc` | `a9052b9bd280b919cdc1d7abe64d698a69dc4ddbaad8705c6ee731a924b1278a` | `4417990638d07573d5f2ed6c75a76baf204564af519361d4782d34dace2edb03` | `f5380a8fec95527820e818b2fac791573e0b52c7aad8b61a5c490cbbe27ee5f0` |
+| SHA-256 | `3ad9bec80430da0308da2539ee88507e794e83e4724526ddd8235437c16a29f5` | `898e8d39cd31ffcf615c761c769932ee076ee6ddd6b829f0c8b1fb929cd98fbc` | `a9052b9bd280b919cdc1d7abe64d698a69dc4ddbaad8705c6ee731a924b1278a` | `40fba66ee18d2d37415d14e929c5ed0e6efe3ad2c1b9b95b3a02b14b20cb6570` | `f5380a8fec95527820e818b2fac791573e0b52c7aad8b61a5c490cbbe27ee5f0` |
 
 Nachrechnen: `sha256sum hangar/index.html`, `sha256sum tuner/index.html`,
 `sha256sum guide/index.html`, `sha256sum presets/index.html`, `sha256sum osd/index.html`,
 jeweils gefolgt vom erwarteten Wert aus der Tabelle.
 
-Presets und OSD führen den Programmnamen im Tag (`presets-v0.2.0-beta.10`,
+Presets und OSD führen den Programmnamen im Tag (`presets-v0.2.0-beta.11`,
 `osd-v0.1.0-beta.7`), weil `v0.1.0-beta.1` schon von einem früheren Hangar-Stand belegt ist.
 Der Hangar trägt sein Release ohne Vorsatz: `v1.0.0-beta.5`. Die alten Tags bleiben,
 wie sie sind.

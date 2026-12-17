@@ -466,26 +466,26 @@
       ]
     },
     {
-      "id": "presets-0.2.0-beta.10",
+      "id": "presets-0.2.0-beta.11",
       "program": "presets",
-      "version": "v0.2.0-beta.10",
+      "version": "v0.2.0-beta.11",
       "channel": "beta",
       "released": "2026-12-17",
       "title": {
-        "de": "Betaflight-Tabs und Copter-Datei",
-        "en": "Betaflight tabs and a copter file",
-        "es": "Pestañas de Betaflight y archivo de copter"
+        "de": "Preset laden als Hauptknopf",
+        "en": "Load preset as main button",
+        "es": "Cargar preset como botón principal"
       },
       "summary": {
-        "de": "Die Blöcke sind jetzt nach Betaflight-Tabs geordnet, welche Tabs die Datei abdeckt, wählst du am Kopf. Eine Copter-Datei als JSON lässt sich speichern und wieder öffnen. Die aux-Zeilen folgen dem echten CLI-Format ohne Zusatznullen, die OSD-Positionen kennen das HD-Raster, und beim Schreiben siehst du den Fortschritt Zeile für Zeile.",
-        "en": "The blocks are now grouped by Betaflight tabs; which tabs the file covers is chosen at the top. A copter file as JSON can be saved and opened again. The aux lines follow the real CLI format without extra zeros, OSD positions know the HD grid, and while writing you see the progress line by line.",
-        "es": "Los bloques van ahora agrupados por pestañas de Betaflight; al inicio eliges qué pestañas cubre el archivo. El archivo del copter se guarda como JSON y se vuelve a abrir. Las líneas aux siguen el formato real de la CLI sin ceros extra, las posiciones OSD conocen la rejilla HD y al escribir se ve el progreso línea a línea."
+        "de": "Der Knopf Preset laden steht jetzt in der vollen Größe mit Rahmen und fällt damit deutlich größer aus als die Knöpfe daneben. Sonst hat sich nichts geändert.",
+        "en": "The Load preset button now uses the full size with a ring and is clearly bigger than the buttons next to it. Nothing else changed.",
+        "es": "El botón Cargar preset lleva ahora el tamaño completo con anillo y resulta claramente más grande que los botones de al lado. No ha cambiado nada más."
       },
       "file": "presets/index.html",
-      "size_bytes": 253031,
-      "sha256": "4417990638d07573d5f2ed6c75a76baf204564af519361d4782d34dace2edb03",
+      "size_bytes": 253032,
+      "sha256": "40fba66ee18d2d37415d14e929c5ed0e6efe3ad2c1b9b95b3a02b14b20cb6570",
       "available": true,
-      "release_url": "https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.10",
+      "release_url": "https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.11",
       "signals": [
         {
           "label": {
@@ -565,7 +565,7 @@
   "platform": {
     "id": "flowstate-fpv",
     "name": "FlowState FPV",
-    "version": "1.1.4",
+    "version": "1.1.5",
     "released": "2026-12-17"
   }
 }
