@@ -611,9 +611,19 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div>
         <div class="sec" style="margin-bottom:14px">
           <div class="body" style="padding:13px 16px">
+            <div id="bfTabPicker">
+              <p data-i18n="bfTabsTitle" style="margin:0;font-weight:700">Preset-Bereiche auswählen</p>
+              <p class="hint" data-i18n="bfTabsHint" style="margin:5px 0 10px"></p>
+              <div class="bf-preset-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">
+                <button type="button" class="btn sm primary" data-bf-preset="rates" data-i18n="bfRatesOnlyPreset">Kernpreset · Rates only (ohne Gas)</button>
+                <button type="button" class="btn sm ghost" data-bf-preset="ratesThrottle" data-i18n="bfRatesThrottlePreset">Kernpreset · Rates + Gas</button>
+                <button type="button" class="btn sm ghost" id="btnAllBfTabs" data-i18n="bfAllTabs">Alle Bereiche auswählen</button>
+              </div>
+              <div id="bfTabOptions"></div>
+            </div>
+            <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
             <label for="f_preset" data-i18n="presetName">Preset-Name</label>
-            <input type="text" id="f_preset" maxlength="60" autocomplete="off" data-i18n-ph="presetPh"
-                   placeholder="Freestyle Standard 5 Zoll">
+            <input type="text" id="f_preset" maxlength="60" autocomplete="off" data-i18n-ph="presetPh" placeholder="Freestyle Standard 5 Zoll">
             <p class="hint" data-i18n="presetHint">Frei wählbar. Der Name steht als Kommentar oben in der CLI und im Dateinamen.</p>
             <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px">
               <button class="btn ghost cta" id="btnImport" type="button" data-i18n="importPreset">Preset laden (.txt)</button>
@@ -668,9 +678,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
           </div>
           <div class="bfpanel" id="bfPanel_failsafe" role="tabpanel" aria-labelledby="bfTab_failsafe" data-bftab="failsafe" hidden>
-        <details class="sec" id="secVtx">
-          <summary><span class="ico">F</span><h2 data-i18n="secVtx">Failsafe</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="failsafe" checked></label> <span class="arrow">▶</span></summary>
-          <div class="body" id="vtxBody"></div>
+        <details class="sec" id="secFailsafe">
+          <summary><span class="ico">F</span><h2 data-i18n="sectFailsafe">Failsafe</h2><label class="sumtoggle" data-i18n-aria="sectToggleAria"><input type="checkbox" data-section="failsafe" checked></label> <span class="arrow">▶</span></summary>
+          <div class="body" id="failsafeBody"></div>
         </details>
 
           </div>
@@ -812,6 +822,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
               <button class="btn sm ghost" id="btnRateAll" type="button" data-i18n="rateCopyAll" aria-describedby="rateProfileHint">Auf alle 4 Profile schreiben</button>
             </div>
             <p class="hint" id="rateProfileHint" style="margin:0" data-i18n="rateProfileHint">Vier Rate-Profile (CLI 0–3). Der Schalter im Flug kann auf ein leeres Profil zeigen – deshalb den aktuellen Satz auf alle schreiben.</p>
+            <div style="margin:10px 0 4px"><label class="chkline"><input type="checkbox" data-bfconfig="rates.throttle"><span data-i18n="bfThrottleToggle">Gas-Einstellungen in CLI aufnehmen</span></label><p class="hint" style="margin:4px 0 0" data-i18n="bfThrottleHint">Aus: nur PID-Tuning / Rates. Ein: zusätzlich Gas-Kurve und Throttle-Limit schreiben.</p></div>
             <div class="rateswrap">
               <div>
                 <div class="mctl" style="margin-top:8px">
@@ -836,10 +847,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
                 <p class="hint" id="rateHint"></p>
               </div>
               <div>
+                <p class="hint" data-i18n="rateCurveHeading" style="margin:4px 0">Stick → Drehrate</p>
                 <svg id="rateChart" class="chart" viewBox="0 0 300 200" role="img" aria-label="Rate-Kurve"></svg>
-                <div class="chartleg"><span class="lg lg1"></span><span data-i18n="legendCurve">Rate-Kurve</span>
-                  <span class="lg lg2"></span><span data-i18n="legendLin">linear</span></div>
+                <div class="chartleg"><span class="lg lg1"></span><span data-i18n="legendCurve">Rate-Kurve</span><span class="lg lg2"></span><span data-i18n="legendLin">linear</span></div>
                 <p class="hint" id="rateMax"></p>
+                <p class="hint" data-i18n="throttleCurveHeading" style="margin:14px 0 4px">Gas-Eingabe → Gas-Ausgabe</p>
+                <svg id="throttleChart" class="chart" viewBox="0 0 300 170" role="img" aria-label="Gas-Kurve"></svg>
+                <div class="chartleg"><span class="lg lg1"></span><span data-i18n="legendThrottle">Betaflight-Gaskurve</span><span class="lg lg2"></span><span data-i18n="legendLin">linear</span></div>
+                <p class="hint" id="throttleSummary"></p>
               </div>
             </div>
           </div>
@@ -900,6 +915,24 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <div class="sec">
           <div class="body" style="padding:13px 16px">
+            <h3 style="margin:0 0 4px;font-size:14px" data-i18n="cutTitle">Dump cutten für andere Copter</h3>
+            <p class="hint" style="margin:0 0 10px" data-i18n="cutHint">Macht aus einem dump all eine portable Datei: Ports, Ressourcen, Mischer, Kalibrierung und Bind-Daten fliegen raus – der Rest bleibt. Das komplette Original wird in der Copter-Datei gespeichert, aber nie in die CLI geschrieben.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm primary" id="btnCut" type="button" data-i18n="cutNow">Dump cutten</button>
+              <button class="btn sm ghost" id="btnCutCopy" type="button" data-i18n="cutCopy">Cut kopieren</button>
+              <button class="btn sm ghost" id="btnCutFile" type="button" data-i18n="cutFile">Cut als Datei</button>
+              <button class="btn sm ghost" id="btnCutToBuild" type="button" data-i18n="cutToBuild">Cut als Preset übernehmen</button>
+            </div>
+            <pre id="cutOut" tabindex="0" style="max-height:280px;overflow:auto;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-word"></pre>
+            <p class="hint" id="cutMeta" style="margin:8px 0 0"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+              <p class="hint" id="srcStatus" style="margin:0;flex:1 1 auto"></p>
+              <button class="btn sm ghost" id="btnSrcClear" type="button" data-i18n="srcClear">Original verwerfen</button>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="body" style="padding:13px 16px">
             <div class="meta" id="valMeta"></div>
             <div class="val" id="valList" style="margin-top:10px"></div>
           </div>
@@ -944,8 +977,19 @@ var STR = {
   tabAdjustments:["Adjustments","Adjustments","Ajustes"],
   tabOsd:["OSD","OSD","OSD"],
   tabRates:["PID Tuning · Rateprofile","PID Tuning · Rate profile","PID Tuning · Perfil de rates"],
-  bfTabsTitle:["Betaflight-Tabs in dieser Datei","Betaflight tabs in this file","Pestañas de Betaflight en este archivo"],
-  bfTabsHint:["Wähle Tabs für diesen Copter. Nicht unterstützte Tabs sind Platzhalter und erzeugen keine CLI-Befehle.","Choose tabs for this copter. Unsupported tabs are placeholders and produce no CLI commands.","Elige pestañas para este copter. Las no compatibles son marcadores y no generan comandos CLI."],
+  bfTabsTitle:["Preset-Bereiche","Preset sections","Secciones del preset"],
+  bfTabsHint:["Kernpreset auswählen; weitere Bereiche bleiben optional und können einzeln ergänzt werden.","Choose a core preset; all other sections are optional and can be added individually.","Elige un preset básico; las demás secciones son opcionales y se pueden añadir individualmente."],
+  bfCoreGroup:["Kernbereiche · empfohlen","Core sections · recommended","Secciones básicas · recomendadas"],bfOptionalGroup:["Optionale Bereiche","Optional sections","Secciones opcionales"],bfAllTabs:["Alle Bereiche auswählen","Select all sections","Seleccionar todas las secciones"],
+  bfRatesOnlyPreset:["Kernpreset · PID-Rates ohne Gas","Core preset · PID rates, no throttle","Preset base · rates PID sin gas"],bfRatesThrottlePreset:["Kernpreset · PID-Rates + Gas","Core preset · PID rates + throttle","Preset base · rates PID + gas"],
+  bfThrottleToggle:["Gas-Einstellungen in CLI aufnehmen","Include throttle settings in CLI","Incluir ajustes de gas en CLI"],bfThrottleHint:["Die Gaskurve bleibt als Vorschau sichtbar. Aus: Gaswerte nicht in die CLI schreiben. Ein: zusätzlich thr_mid, thr_expo, thr_hover und Throttle-Limit schreiben.","The throttle curve stays visible as a preview. Off: omit throttle values from CLI. On: also write thr_mid, thr_expo, thr_hover and throttle limits.","La curva de gas sigue visible como vista previa. Desactivado: omite esos valores de CLI. Activado: escribe también thr_mid, thr_expo, thr_hover y límites."],
+  bfRxTitle:["Empfänger-Konfiguration","Receiver configuration","Configuración del receptor"],bfRxHint:["Dieser Bereich setzt Serial RX. Nur auswählen, wenn Empfänger und Verkabelung passen; die Port-Wahl bleibt auf dem Zielcoper.","Selecting this section enables Serial RX. Use only when receiver and wiring match; port choice stays on the target quad.","Al seleccionar esta sección se activa Serial RX. Úsala solo si receptor y cableado coinciden; el puerto queda en el dron destino."],bfRxEnabled:["Serial RX explizit konfigurieren","Configure Serial RX explicitly","Configurar RX serie explícitamente"],bfRxProvider:["Serial Receiver Provider","Serial receiver provider","Proveedor del receptor serie"],bfRxTelemetry:["TELEMETRY-Feature einschalten","Enable TELEMETRY feature","Activar función TELEMETRY"],bfRxMap:["Kanalreihenfolge","Channel order","Orden de canales"],
+  bfGpsTitle:["GPS-Konfiguration","GPS configuration","Configuración GPS"],bfGpsHint:["Die Auswahl dieses Bereichs aktiviert GPS und schreibt Basisparameter. GPS Rescue/Failsafe wird nicht eingerichtet. DRONECAN braucht CAN-fähiges Target.","Selecting this section enables GPS and writes basic parameters. It does not configure GPS Rescue/Failsafe. DRONECAN needs a CAN-capable target.","Al seleccionar esta sección se activa GPS y se escriben parámetros básicos. No configura GPS Rescue/Failsafe. DRONECAN necesita un target con CAN."],bfGpsEnabled:["GPS explizit aktivieren","Enable GPS explicitly","Activar GPS explícitamente"],bfGpsProvider:["GPS-Protokoll","GPS protocol","Protocolo GPS"],bfGpsAutoConfig:["Automatische UBlox-Konfiguration","Automatic UBlox configuration","Configuración automática UBlox"],bfGpsAutoBaud:["Automatische Baudrate","Automatic baud rate","Baudios automáticos"],bfGpsSbas:["SBAS-Region (nur UBlox)","SBAS region (UBlox only)","Región SBAS (solo UBlox)"],
+  bfMotorTitle:["Motor-/ESC-Ausgang","Motor/ESC output","Salida de motor/ESC"],bfMotorHint:["Werte bleiben unverändert, solange kein Protokoll gewählt wird. Props vor jedem Motortest abnehmen; Drehrichtung und Mapping werden nicht geschrieben.","Settings stay untouched until a protocol is selected. Remove props before any motor test; direction and mapping are not written.","Los ajustes no cambian hasta elegir un protocolo. Retira las hélices antes de probar; no se escriben sentido ni asignación."],bfMotorProtocol:["Motor-Ausgabeprotokoll","Motor output protocol","Protocolo de salida del motor"],bfMotorNone:["Unverändert lassen","Leave unchanged","Sin cambios"],bfMotorBidir:["Bidirektionales DShot setzen","Set bidirectional DShot","Configurar DShot bidireccional"],bfMotorStop:["MOTOR_STOP setzen","Set MOTOR_STOP","Configurar MOTOR_STOP"],bfMotorOff:["Aus","Off","Desactivado"],bfMotorOn:["Ein","On","Activado"],
+  bfVtxTitle:["VTX-Tabelle","VTX table","Tabla VTX"],bfVtxHint:["Füge nur die zum VTX passende Tabelle des Herstellers ein. Frequenzen und Leistung sind regional geregelt; diese App wählt weder Kanal noch Sendeleistung.","Paste only the manufacturer table matching your VTX. Frequencies and power are region-regulated; this app does not choose a channel or transmit power.","Pega solo la tabla del fabricante que corresponda a tu VTX. Frecuencias y potencia dependen de la normativa local; la app no elige canal ni potencia."],bfVtxEnable:["Eingefügte Tabelle in CLI aufnehmen","Include pasted table in CLI","Incluir tabla pegada en CLI"],bfVtxTablePh:["vtxtable bands … / vtxtable channels … / vtxtable band …","vtxtable bands … / vtxtable channels … / vtxtable band …","vtxtable bands … / vtxtable channels … / vtxtable band …"],bfVtxInvalid:["VTX-Tabelle ungültig: nur geprüfte vtxtable-Zeilen sind zulässig.","Invalid VTX table: only validated vtxtable lines are allowed.","Tabla VTX no válida: solo se permiten líneas vtxtable validadas."],bfTargetCheck:["Vor dem Einfügen Target/Board prüfen und Receiver/GPS nach dem Neustart im Configurator kontrollieren.","Verify the target/board before pasting, then check receiver/GPS in Configurator after reboot.","Verifica el target/placa antes de pegar y revisa RX/GPS en Configurator tras reiniciar."],
+  bfPowerTitle:["Stromversorgung & Akku","Power & battery","Alimentación y batería"],bfPowerHint:["Spannungsquellen und ADC-Kalibrierung bleiben unangetastet, außer du wählst sie explizit. Zellspannungen in 0,01 V eingeben.","Meter sources and ADC calibration remain untouched unless explicitly selected. Cell voltages use 0.01 V units.","Las fuentes y calibraciones ADC no cambian salvo que las elijas explícitamente. Tensiones por celda en unidades de 0,01 V."],bfBatteryMeter:["Spannungsquelle","Voltage source","Fuente de voltaje"],bfCurrentMeter:["Stromquelle","Current source","Fuente de corriente"],bfCapacity:["Akkukapazität (mAh)","Battery capacity (mAh)","Capacidad de batería (mAh)"],
+  bfBlackboxTitle:["Blackbox-Aufzeichnung","Blackbox logging","Registro Blackbox"],bfBlackboxHint:["Die Bereichsauswahl aktiviert Blackbox. Speicherziel nur wählen, wenn auf dem Zielcoper vorhanden.","Selecting this section enables Blackbox. Choose only a destination the target quad actually has.","Al seleccionar esta sección se activa Blackbox. Elige solo un destino que exista en el dron destino."],bfBlackboxEnable:["Blackbox-Feature setzen","Set Blackbox feature","Configurar función Blackbox"],bfBlackboxDevice:["Speicherziel","Storage destination","Destino de almacenamiento"],bfBlackboxRate:["Abtastrate","Sample rate","Frecuencia de muestreo"],
+  bfLedTitle:["LED-Strip-Grundkonfiguration","LED strip basics","Configuración básica de tira LED"],bfLedHint:["Die Bereichsauswahl aktiviert LED_STRIP. Profil/Helligkeit sind optional; LED-Positionen, Pin-Ressourcen und Layout bleiben unverändert.","Selecting this section enables LED_STRIP. Profile/brightness are optional; LED positions, pin resources and layout remain unchanged.","Al seleccionar esta sección se activa LED_STRIP. Perfil/brillo son opcionales; posiciones, pines y distribución no cambian."],bfLedEnable:["LED_STRIP-Feature setzen","Set LED_STRIP feature","Configurar función LED_STRIP"],bfLedProfile:["LED-Profil","LED profile","Perfil LED"],bfLedBrightness:["Helligkeit (%)","Brightness (%)","Brillo (%)"],bfLedColor:["RACE-Profilfarbe","RACE profile color","Color del perfil RACE"],
+  bfSensorsTitle:["Sensor-Hardware","Sensor hardware","Hardware de sensores"],bfSensorsHint:["AUTO/NONE nur bewusst setzen. NONE kann Angle/Horizon, Kompass oder Höhenfunktionen deaktivieren. Keine Kalibrierung oder Ausrichtung wird geschrieben.","Set AUTO/NONE only deliberately. NONE can disable Angle/Horizon, compass or altitude functions. No calibration or alignment is written.","Configura AUTO/NONE solo deliberadamente. NONE puede desactivar Angle/Horizon, brújula o altitud. No se escriben calibraciones ni alineación."],bfSensorAcc:["Accelerometer","Accelerometer","Acelerómetro"],bfSensorMag:["Magnetometer","Magnetometer","Magnetómetro"],bfSensorBaro:["Barometer","Barometer","Barómetro"],bfSensorKeep:["Unverändert","Keep unchanged","Sin cambios"],bfSensorAuto:["Automatisch","Automatic","Automático"],bfSensorNone:["Deaktivieren (NONE)","Disable (NONE)","Desactivar (NONE)"],
   bfTabUnsupported:["{tab} ist vorgemerkt, wird von FlowState aber noch nicht konfiguriert. Dafür werden keine Befehle geschrieben.","{tab} is listed, but FlowState does not configure it yet. No commands will be written for it.","{tab} está incluido, pero FlowState aún no lo configura. No se escribirán comandos para ello."],
   bfTabMinimum:["Mindestens ein Tab muss ausgewählt bleiben.","At least one tab must remain selected.","Debe quedar al menos una pestaña seleccionada."],
   noWritableTabs:["Keine schreibbaren Einstellungen ausgewählt. Wähle einen unterstützten Tab und mindestens einen Abschnitt.","No writable settings selected. Choose a supported tab and at least one section.","No hay ajustes escribibles seleccionados. Elige una pestaña compatible y al menos una sección."],
@@ -1106,6 +1150,7 @@ var STR = {
   limitScale:["Skalieren","Scale","Escalar"],
   limitClip:["Begrenzen","Clip","Limitar"],
   ratesHint:["Der Kurvenverlauf ist der, den die FC rechnet – dieselbe Formel, live mitgerechnet. Die Zahlen bedeuten je Modus etwas anderes; beim Wechsel kommen passende Startwerte mit.","The curve is the one the FC computes – same formula, live. The numbers mean different things per mode; switching loads matching starting values.","La curva es la que calcula la FC – misma fórmula, en vivo. Los números significan otra cosa en cada modo; al cambiar se cargan valores de partida."],
+  rateCurveHeading:["Stick → Drehrate","Stick → rotation rate","Stick → velocidad de giro"],throttleCurveHeading:["Gas-Eingabe → Gas-Ausgabe","Throttle input → output","Entrada de gas → salida"],legendThrottle:["Betaflight-Gaskurve","Betaflight throttle curve","Curva de gas de Betaflight"],
   legendCurve:["Rate-Kurve","Rate curve","Curva de rates"],
   legendLin:["linear","linear","lineal"],
   stickPath:["Knüppelweg →","Stick travel →","Recorrido del stick →"],
@@ -1179,6 +1224,44 @@ var STR = {
   osdInactive:["aus","off","apagado"],
   fsTitle:["Failsafe-Verfahren","Failsafe procedure","Procedimiento de failsafe"],
   fsHint:["DROP lässt den Copter fallen, AUTO-LAND sinkt ab, GPS-RESCUE fliegt zurück – das braucht GPS und einen sauberen Home-Punkt.","DROP lets it fall, AUTO-LAND descends, GPS-RESCUE flies home – that needs GPS and a clean home point.","DROP lo deja caer, AUTO-LAND desciende, GPS-RESCUE vuelve a casa – necesita GPS y un punto home limpio."],
+  fsDetailTitle:["Zeiten, Gas & Schalter","Timing, throttle & switch","Tiempos, gas e interruptor"],
+  fsDetailHint:["Zeiten: Schutzzeit 15 = 1,5 s · Landezeit in ganzen Sekunden (60 = 60 s, nur AUTO-LAND) · Gas-unten 100 = 10 s · Erholung 5 = 0,5 s. Gas 1000 = Motoren aus; für GPS-RESCUE Hover-Gas setzen.","Times: guard 15 = 1.5 s · landing time in whole seconds (60 = 60 s, AUTO-LAND only) · low-throttle 100 = 10 s · recovery 5 = 0.5 s. Throttle 1000 = motors off; set hover throttle for GPS-RESCUE.","Tiempos: guarda 15 = 1,5 s · aterrizaje en segundos enteros (60 = 60 s, solo AUTO-LAND) · gas abajo 100 = 10 s · recuperación 5 = 0,5 s. Gas 1000 = motores off; para GPS-RESCUE pon gas de hover."],
+  fsDelay:["Schutzzeit Stufe 1 (0,1 s)","Stage 1 guard time (0.1 s)","Tiempo de guarda etapa 1 (0,1 s)"],
+  fsDelayHint:["Wartezeit in Stufe 1, bevor Stufe 2 greift. 15 = 1,5 s. Unter 2 drohen Fehl-Failsafes.","Stage 1 wait before stage 2 kicks in. 15 = 1.5 s. Below 2 risks false failsafes.","Espera en etapa 1 antes de la etapa 2. 15 = 1,5 s. Menos de 2 provoca falsos failsafes."],
+  fsLandingTime:["Landezeit AUTO-LAND (s)","AUTO-LAND landing time (s)","Tiempo de aterrizaje AUTO-LAND (s)"],
+  fsLandingTimeHint:["Sinkzeit mit Failsafe-Gas bei AUTO-LAND, danach Disarm. Ganze Sekunden, 60 = 60 s.","Descent time at failsafe throttle for AUTO-LAND, then disarm. Whole seconds, 60 = 60 s.","Descenso con gas de failsafe en AUTO-LAND, luego desarma. Segundos enteros, 60 = 60 s."],
+  fsThrottle:["Failsafe-Gas (µs)","Failsafe throttle (µs)","Gas de failsafe (µs)"],
+  fsThrottleHint:["Gas im Failsafe (Stufe 1 + AUTO-LAND). 1000 = Motoren aus. Für GPS-RESCUE Hover-Gas, sonst sackt er vorher durch.","Throttle in failsafe (stage 1 + AUTO-LAND). 1000 = motors off. For GPS-RESCUE set hover throttle, or it sags first.","Gas en failsafe (etapa 1 + AUTO-LAND). 1000 = motores off. Para GPS-RESCUE pon gas de hover o se hunde antes."],
+  fsThrottleLowDelay:["Gas-unten-Zeit (0,1 s)","Low-throttle time (0.1 s)","Tiempo de gas abajo (0,1 s)"],
+  fsThrottleLowDelayHint:["War das Gas so lange unter Minimum, wird nur entarmt. 100 = 10 s.","If throttle stayed below minimum that long, it only disarms. 100 = 10 s.","Si el gas estuvo bajo el mínimo tanto tiempo, solo desarma. 100 = 10 s."],
+  fsRecoveryDelay:["Erholungszeit (0,1 s)","Recovery time (0.1 s)","Tiempo de recuperación (0,1 s)"],
+  fsRecoveryDelayHint:["So lange muss das Signal stabil zurück sein, bis Steuerung und Re-Arm freigegeben werden. 5 = 0,5 s.","Signal must be stably back this long before control and re-arm return. 5 = 0.5 s.","La señal debe volver estable tanto tiempo para devolver control y rearmado. 5 = 0,5 s."],
+  fsStickThreshold:["Stick-Schwelle (°)","Stick threshold (°)","Umbral de sticks (°)"],
+  fsStickThresholdHint:["So weit musst du die Sticks bewegen, bis du nach Signalrückkehr wieder steuerst. 30 Grad.","How far you must move the sticks to take back control after recovery. 30 degrees.","Cuánto debes mover los sticks para retomar el control tras recuperar. 30 grados."],
+  fsSwitchMode:["FAILSAFE-Schalter","FAILSAFE switch","Interruptor FAILSAFE"],
+  fsSwitchModeHint:["STAGE1 wartet die Schutzzeit ab, STAGE2 greift sofort, KILL entarmt sofort (nur Test).","STAGE1 waits out the guard time, STAGE2 acts at once, KILL disarms at once (testing only).","STAGE1 espera la guarda, STAGE2 actúa ya, KILL desarma ya (solo pruebas)."],
+  cfFsNoGps:["Failsafe steht auf GPS-RESCUE, aber GPS ist kein Preset-Bereich – sonst bleibt die Rettung aus.","Failsafe is GPS-RESCUE but GPS is no preset section – rescue would never run.","Failsafe en GPS-RESCUE pero GPS no es sección del preset: el rescate no funciona."],
+  cfFsLandThrottle:["AUTO-LAND mit Failsafe-Gas 1000 fällt wie DROP – Gas für ca. 1 m/s Sinken setzen.","AUTO-LAND at failsafe throttle 1000 drops like DROP – set throttle for about 1 m/s descent.","AUTO-LAND con gas 1000 cae como DROP: pon gas para unos 1 m/s de descenso."],
+  cfFsLandTime:["AUTO-LAND mit Landezeit 0 stoppt sofort – fällt wie DROP.","AUTO-LAND with landing time 0 stops at once – drops like DROP.","AUTO-LAND con tiempo 0 para al instante: cae como DROP."],
+  cfFsKill:["FAILSAFE-Schalter steht auf KILL: löst sofortiges Entarmen aus – nur zum Testen.","FAILSAFE switch is KILL: disarms instantly – testing only.","Interruptor FAILSAFE en KILL: desarma al instante – solo para pruebas."],
+  cfFsGuardShort:["Schutzzeit unter 0,2 s: kurze Funklöcher lösen sofort Stufe 2 aus.","Guard time below 0.2 s: brief dropouts trigger stage 2 at once.","Guarda bajo 0,2 s: microcortes activan la etapa 2 al instante."],
+  cutTitle:["Dump cutten für andere Copter","Cut dump for other quads","Recortar dump para otros drones"],
+  cutHint:["Macht aus einem dump all eine portable Datei: Ports, Ressourcen, Mischer, Kalibrierung und Bind-Daten fliegen raus – der Rest bleibt. Das komplette Original wird in der Copter-Datei gespeichert, aber nie in die CLI geschrieben.","Turns a dump all into a portable file: ports, resources, mixers, calibration and bind data are dropped – the rest stays. The complete original is stored in the copter file but never written to the CLI.","Convierte un dump all en un archivo portable: se eliminan puertos, recursos, mezcladores, calibración y datos de enlace; el resto queda. El original completo se guarda en el archivo del copter, pero nunca se escribe en la CLI."],
+  cutNow:["Dump cutten","Cut dump","Recortar dump"],
+  cutCopy:["Cut kopieren","Copy cut","Copiar recorte"],
+  cutFile:["Cut als Datei","Save cut","Guardar recorte"],
+  cutToBuild:["Cut als Preset übernehmen","Take cut as preset","Tomar recorte como preset"],
+  cutHead:["gecuttetes dump all – portabel für andere Copter","cut dump all – portable for other quads","dump all recortado – portable para otros drones"],
+  cutStats:["{k} Zeilen übernommen · {r} Hardware-Zeilen entfernt","{k} lines kept · {r} hardware lines dropped","{k} líneas conservadas · {r} líneas de hardware eliminadas"],
+  cutKinds:["Entfernt: {k}","Dropped: {k}","Eliminado: {k}"],
+  cutKept:["Vollständiges Original bleibt in der Copter-Datei (.json) erhalten und wird nicht geschrieben.","Full original stays stored in the copter file (.json) and is never written.","El original completo queda guardado en el archivo (.json) y nunca se escribe."],
+  cutVersion:["Nur in dieselbe Firmware-Version einfügen – Namen und Bereiche ändern sich zwischen Releases.","Only paste into the same firmware version – names and ranges change between releases.","Pégalo solo en la misma versión de firmware: nombres y rangos cambian entre versiones."],
+  cutTranslated:["failsafe_off_delay heißt seit 2025.12 failsafe_landing_time (Sekunden)","failsafe_off_delay is failsafe_landing_time since 2025.12 (seconds)","failsafe_off_delay es failsafe_landing_time desde 2025.12 (segundos)"],
+  cutEmpty:["Nichts Cuttbares drin – nur Kommentare oder leere Zeilen.","Nothing to cut – only comments or empty lines.","Nada que recortar: solo comentarios o líneas vacías."],
+  srcSaved:["Original-dump gespeichert: {k} KB – wird nicht in die CLI geschrieben.","Original dump stored: {k} KB – never written to the CLI.","Dump original guardado: {k} KB – nunca se escribe en la CLI."],
+  srcNone:["Kein Original-dump in diesem Preset gespeichert.","No original dump stored in this preset.","Ningún dump original guardado en este preset."],
+  srcClear:["Original verwerfen","Discard original","Descartar original"],
+  srcCleared:["Original verworfen","Original discarded","Original descartado"],
   craftTitle:["Craft-Name","Craft name","Nombre del dron"],
   craftHint:["Steht im OSD und in der Blackbox – leer lassen, wenn nicht gewünscht.","Shows in the OSD and the blackbox – leave empty if unwanted.","Aparece en el OSD y en la blackbox – déjalo vacío si no lo quieres."],
   extraOsdTitle:["OSD-Alarme & Einheiten","OSD alarms & units","Alarmas OSD y unidades"],
@@ -1603,6 +1686,20 @@ function rateAt(x, cfg){
   var kissC = (p3(f) * e + f * (1 - e)) * (rc / 10);   /* rcRates/1000, rcRates in % */
   return Math.min(1998, Math.max(-1998, (2000 * kissR) * kissC));
 }
+/* Betaflight throttle lookup preview: two quadratic Bezier segments meet
+   at thr_mid (stick position) and thr_hover (output); expo bends the handles. */
+function throttleAt(x,cfg){
+  var mid=Math.max(0.01,Math.min(0.99,(Number(cfg.thrMid)||0)/100));
+  var hover=Math.max(0,Math.min(1,(Number(cfg.thrHover)||0)/100));
+  var expo=Math.max(0,Math.min(1,(Number(cfg.thrExpo)||0)/100));
+  x=Math.max(0,Math.min(1,x));
+  if(x<=mid){
+    var t=x/mid, cp1=(hover/2)*(1-expo)+hover*expo;
+    return 2*(1-t)*t*cp1+t*t*hover;
+  }
+  var t2=(x-mid)/(1-mid), cp2=((hover+1)/2)*(1-expo)+hover*expo;
+  return (1-t2)*(1-t2)*hover+2*(1-t2)*t2*cp2+t2*t2;
+}
 /* Was die Zahl im Feld bedeutet - je Typ etwas anderes. */
 function ratesLabels(k){
   if(k === "BETAFLIGHT") return { rc:["RC Rate", 0, 255], srate:["Max Rate", 0, 100], expo:["Expo", 0, 100] };
@@ -1683,11 +1780,11 @@ function numIn(v, lo, hi, def){
 }
 /* Features aus dem Configurator. CHANNEL_FORWARDING fehlt absichtlich:
    zu gerätespezifisch für ein allgemeines Preset. DShot-Beacon auch - Motoren. */
-var FEATURE_KEYS = ["AIRMODE","DISPLAY","GPS","INFLIGHT_ACC_CAL","LED_STRIP",
-                    "OSD","SERVO_TILT","SOFTSERIAL","SONAR","TRANSPONDER"];
+var FEATURE_KEYS = ["AIRMODE","DISPLAY","INFLIGHT_ACC_CAL",
+                    "SERVO_TILT","SOFTSERIAL","SONAR","TRANSPONDER"];
 var DEF_EXTRA = { feat:{}, pilot:"", smallAngle:25,
                   vbatMin:330, vbatMax:430, vbatWarn:350 };
-FEATURE_KEYS.forEach(function(k){ DEF_EXTRA.feat[k] = (k === "OSD" || k === "AIRMODE"); });
+FEATURE_KEYS.forEach(function(k){ DEF_EXTRA.feat[k] = (k === "AIRMODE"); });
 function extraMeta(k){
   var m = {
     rssi:[0,100,20,"osd_rssi_alarm",false],
@@ -1731,7 +1828,7 @@ var HUB_THEME_KEY = "flowstate-theme";
 var HUB_LANG_KEY = "flowstate-lang";
 /* Copter-Liste des Hangars. Wird nur gelesen, nie geschrieben. */
 var HANGAR_KEY = "flowstate.hangar.v1";
-var VER = "0.2.0-beta.11";
+var VER = "0.2.0-beta.12";
 var THEMES = { ocean:1, sand:1, drakn:1 };
 var LANGS = ["de","en","es"];
 
@@ -1969,18 +2066,19 @@ var SECTION_KEYS = [
   { k:"failsafe", t:"sectFailsafe" },
   { k:"extra",    t:"sectExtra" }
 ];
-/* Common Betaflight Configurator areas. Only supported entries write CLI;
-   all others are explicit placeholders so a project can track desired tabs. */
+/* Betaflight-Einstellungsbereiche für dieses Preset. Flasher, Setup-Übersicht,
+   Presets und CLI-Eingabefeld sind Werkzeuge/Workflows und keine Preset-Bereiche. */
 var BF_TAB_CATALOG = [
-  {k:"setup",t:"tabSetup"},{k:"ports",t:"tabPorts"},{k:"config",t:"tabConfig",panel:"config"},
-  {k:"failsafe",t:"tabFailsafe",panel:"failsafe"},{k:"power",t:"tabPower"},{k:"gps",t:"tabGps"},{k:"receiver",t:"tabReceiver"},
-  {k:"modes",t:"tabModes",panel:"modes"},{k:"adjustments",t:"tabAdjustments",panel:"adjustments"},
-  {k:"osd",t:"tabOsd",panel:"osd"},{k:"motors",t:"tabMotors"},{k:"vtx",t:"tabVtx"},{k:"ledstrip",t:"tabLedstrip"},
-  {k:"sensors",t:"tabSensors"},
-  {k:"blackbox",t:"tabBlackbox"},{k:"pid",t:"tabRates",panel:"rates"},{k:"cli",t:"tabCli"},
-  {k:"firmware",t:"tabFirmware"},{k:"presets",t:"tabPresets"}
+  {k:"config",t:"tabConfig",panel:"config",group:"core"},{k:"failsafe",t:"tabFailsafe",panel:"failsafe",group:"core"},
+  {k:"pid",t:"tabRates",panel:"rates",group:"core"},{k:"modes",t:"tabModes",panel:"modes",group:"core"},
+  {k:"adjustments",t:"tabAdjustments",panel:"adjustments",group:"core"},{k:"osd",t:"tabOsd",panel:"osd",group:"core"},
+  {k:"receiver",t:"tabReceiver",panel:"extra_receiver",custom:true,group:"optional"},
+  {k:"gps",t:"tabGps",panel:"extra_gps",custom:true,group:"optional"},{k:"power",t:"tabPower",panel:"extra_power",custom:true,group:"optional"},
+  {k:"ledstrip",t:"tabLedstrip",panel:"extra_ledstrip",custom:true,group:"optional"},{k:"blackbox",t:"tabBlackbox",panel:"extra_blackbox",custom:true,group:"optional"}
 ];
-var BF_DEFAULT_TABS = ["config","failsafe","modes","adjustments","osd","pid"];
+var BF_CORE_TABS = ["config","failsafe","pid","modes","adjustments","osd"];
+var BF_DEFAULT_TABS = BF_CORE_TABS.slice();
+var BF_LEGACY_ALL_DEFAULT = ["ports","config","failsafe","power","gps","receiver","modes","adjustments","osd","motors","vtx","ledstrip","sensors","blackbox","pid"];
 function normalizeBfTabs(raw){
   var known = BF_TAB_CATALOG.map(function(x){ return x.k; });
   if(!Array.isArray(raw)) return BF_DEFAULT_TABS.slice();
@@ -2006,6 +2104,66 @@ function normalizeSections(raw){
   });
   return o;
 }
+/* Failsafe-Detailwerte, Betaflight 2025.12+/2026-Stand: failsafe_off_delay heißt
+   seit 2025.12 failsafe_landing_time und zählt ganze Sekunden (0-250, Standard 60).
+   delay/throttleLowDelay/recoveryDelay zählen 0,1 s, stickThreshold zählt Grad. */
+var DEF_FAILSAFE = {delay:15,landingTime:60,throttle:1000,throttleLowDelay:100,
+  recoveryDelay:5,stickThreshold:30,switchMode:"STAGE1"};
+var FS_CMD = {delay:"failsafe_delay",landingTime:"failsafe_landing_time",throttle:"failsafe_throttle",
+  throttleLowDelay:"failsafe_throttle_low_delay",recoveryDelay:"failsafe_recovery_delay",
+  stickThreshold:"failsafe_stick_threshold",switchMode:"failsafe_switch_mode"};
+function normalizeFailsafe(raw){
+  var x=raw&&typeof raw==="object"?raw:{};
+  function ni(v,lo,hi,def){ var n=Math.round(Number(v)); return isFinite(n)?Math.max(lo,Math.min(hi,n)):def; }
+  return {
+    delay:ni(x.delay,1,200,DEF_FAILSAFE.delay),
+    landingTime:ni(x.landingTime,0,250,DEF_FAILSAFE.landingTime),
+    throttle:ni(x.throttle,750,2250,DEF_FAILSAFE.throttle),
+    throttleLowDelay:ni(x.throttleLowDelay,0,300,DEF_FAILSAFE.throttleLowDelay),
+    recoveryDelay:ni(x.recoveryDelay,1,200,DEF_FAILSAFE.recoveryDelay),
+    stickThreshold:ni(x.stickThreshold,0,50,DEF_FAILSAFE.stickThreshold),
+    switchMode:["STAGE1","KILL","STAGE2"].indexOf(x.switchMode)>-1?x.switchMode:"STAGE1"
+  };
+}
+function setFailsafeKey(m,k,raw){
+  if(!m) return;
+  var f=normalizeFailsafe(m.fsCfg);
+  if(k==="switchMode"){ if(["STAGE1","KILL","STAGE2"].indexOf(raw)>-1) f.switchMode=raw; }
+  else if(FS_CMD[k]){ var n=Math.round(Number(raw)); if(isFinite(n)) f[k]=n; }
+  m.fsCfg=normalizeFailsafe(f);
+}
+function blankBfConfig(){
+  return { ports:{rx:"",gps:"",vtx:"",vtxType:"",esc:"",blackbox:""},
+    receiver:{enabled:false,provider:"CRSF",telemetry:null,map:"AETR1234"},
+    gps:{enabled:false,provider:"UBLOX",autoConfig:true,autoBaud:true,sbas:"AUTO"},
+    motors:{protocol:"",bidir:null,motorStop:null},
+    vtx:{enabled:false,table:""},
+    power:{batteryMeter:"",currentMeter:"",capacity:null},
+    blackbox:{enabled:null,device:"",sampleRate:""},
+    ledstrip:{enabled:null,profile:"",brightness:null,color:""},
+    sensors:{acc:"",mag:"",baro:""},rates:{throttle:false} };
+}
+function normalizeBfConfig(raw){
+  var d=blankBfConfig(), x=raw&&typeof raw==="object"?raw:{}, p=x.ports||{}, r=x.receiver||{}, g=x.gps||{}, m=x.motors||{}, v=x.vtx||{};
+  function port(s){ s=String(s||"").trim().toUpperCase(); return /^(UART([1-9]|1[0-5])|LPUART1|SOFTSERIAL[12])$/.test(s)?s:""; }
+  var providers=["CRSF","SBUS","IBUS","FPORT","GHST","SPEKTRUM","SRXL2","SUMD","SUMH","XBUS_MODE_B","XBUS_MODE_B_RJ01","JETIEXBUS"];
+  var sbas=["AUTO","EGNOS","WAAS","MSAS","GAGAN"];
+  var power=x.power||{}, bb=x.blackbox||{}, led=x.ledstrip||{}, ss=x.sensors||{}, rates=x.rates||{};
+  function tri(v){return v===true?true:(v===false?false:null);}
+  function num(v,lo,hi){var n=Number(v);return v===null||v===undefined||v===""||!isFinite(n)?null:Math.max(lo,Math.min(hi,Math.round(n)));}
+  return {ports:{rx:port(p.rx),gps:port(p.gps),vtx:port(p.vtx),vtxType:["SMARTAUDIO","TRAMP"].indexOf(p.vtxType)>-1?p.vtxType:"",esc:port(p.esc),blackbox:port(p.blackbox)},
+    receiver:{enabled:r.enabled===true,provider:providers.indexOf(r.provider)>-1?r.provider:d.receiver.provider,
+      telemetry:r.telemetry===true?true:(r.telemetry===false?false:null),map:["AETR1234","TAER1234"].indexOf(r.map)>-1?r.map:d.receiver.map},
+    gps:{enabled:g.enabled===true,provider:["UBLOX","NMEA","DRONECAN"].indexOf(g.provider)>-1?g.provider:d.gps.provider,
+      autoConfig:g.autoConfig!==false,autoBaud:g.autoBaud!==false,sbas:sbas.indexOf(g.sbas)>-1?g.sbas:d.gps.sbas},
+    motors:{protocol:["","DSHOT300","DSHOT600"].indexOf(m.protocol)>-1?m.protocol:"",
+      bidir:tri(m.bidir),motorStop:tri(m.motorStop)},
+    vtx:{enabled:v.enabled===true,table:String(v.table||"").slice(0,12000)},
+    power:{batteryMeter:["","NONE","ADC","ESC"].indexOf(power.batteryMeter)>-1?power.batteryMeter:"",currentMeter:["","NONE","ADC","VIRTUAL","ESC","MSP"].indexOf(power.currentMeter)>-1?power.currentMeter:"",capacity:num(power.capacity,0,20000)},
+    blackbox:{enabled:tri(bb.enabled),device:["","NONE","SPIFLASH","SDCARD","SERIAL"].indexOf(bb.device)>-1?bb.device:"",sampleRate:["","1/1","1/2","1/4","1/8","1/16"].indexOf(bb.sampleRate)>-1?bb.sampleRate:""},
+    ledstrip:{enabled:tri(led.enabled),profile:["","STATUS","RACE","BEACON"].indexOf(led.profile)>-1?led.profile:"",brightness:num(led.brightness,5,100),color:["","BLACK","WHITE","RED","ORANGE","YELLOW","LIME_GREEN","GREEN","MINT_GREEN","CYAN","LIGHT_BLUE","BLUE","DARK_VIOLET","MAGENTA","DEEP_PINK"].indexOf(led.color)>-1?led.color:""},
+    sensors:{acc:["","AUTO","NONE"].indexOf(ss.acc)>-1?ss.acc:"",mag:["","AUTO","NONE"].indexOf(ss.mag)>-1?ss.mag:"",baro:["","AUTO","NONE"].indexOf(ss.baro)>-1?ss.baro:""},rates:{throttle:rates.throttle===true}};
+}
 function sectionOn(m, k){
   return !m || !m.sections || m.sections[k] !== false;
 }
@@ -2017,8 +2175,8 @@ function blankModel(){
            osd:DEF_OSD.map(function(x){ return { key:x.key, profs:[x.p], x:x.x, y:x.y }; }),
            editP:1,
            adj:DEF_ADJ.map(function(x){ return { preset:x.preset || "", fn:x.fn, ch:x.ch, lo:x.lo, hi:x.hi, abs:x.abs, center:x.center, scale:x.scale }; }),
-           rates:blankRates(), video:"AUTO",
-           fs:"DROP", craft:"", osdExtra:clone(DEF_OSD_EXTRA),
+           rates:blankRates(), video:"AUTO", bfConfig:blankBfConfig(),
+           fs:"DROP", fsCfg:clone(DEF_FAILSAFE), sourceDump:"", craft:"", osdExtra:clone(DEF_OSD_EXTRA),
            extra:clone(DEF_EXTRA), updatedAt:Date.now() };
 }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -2032,10 +2190,13 @@ function curModel(){ return getModel(prefs.lastModel) || data.models[0] || null;
 function applyDefaults(m){
   var b = blankModel();
   m.beep = b.beep; m.modes = b.modes; m.prof = b.prof; m.osd = b.osd;
-  m.adj = b.adj; m.editP = 1; m.fs = b.fs; m.rates = b.rates; m.video = b.video;
+  m.adj = b.adj; m.editP = 1; m.fs = b.fs; m.fsCfg = clone(DEF_FAILSAFE);
+  m.sourceDump = ""; m.rates = b.rates; m.video = b.video;
   m.sections = blankSections();
   m.osdExtra = clone(b.osdExtra);
   m.extra = clone(b.extra);
+  m.bfConfig = clone(b.bfConfig);
+  m.bfTabs = BF_DEFAULT_TABS.slice();
   m.updatedAt = Date.now();
   return m;
 }
@@ -2113,8 +2274,12 @@ function normalizeModel(m){
   m.rates = normalizeRates(m.rates);
   m.video = videoDef(m.video).k;
   m.sections = normalizeSections(m.sections);
+  if(Array.isArray(m.bfTabs) && m.bfTabs.length===BF_LEGACY_ALL_DEFAULT.length && m.bfTabs.every(function(k,i){return k===BF_LEGACY_ALL_DEFAULT[i];})) m.bfTabs=BF_CORE_TABS.slice();
   m.bfTabs = normalizeBfTabs(m.bfTabs);
+  m.bfConfig = normalizeBfConfig(m.bfConfig);
   m.fs = ["DROP","AUTO-LAND","GPS-RESCUE"].indexOf(m.fs) > -1 ? m.fs : "DROP";
+  m.fsCfg = normalizeFailsafe(m.fsCfg);
+  m.sourceDump = typeof m.sourceDump === "string" ? m.sourceDump.slice(0, 100000) : "";
   m.craft = String(m.craft || "").slice(0, 16);
   var oe = m.osdExtra && typeof m.osdExtra === "object" ? m.osdExtra : {};
   m.osdExtra = {
@@ -2128,7 +2293,7 @@ function normalizeModel(m){
   };
   var x = m.extra && typeof m.extra === "object" ? m.extra : {};
   var hasFeat = !!(x.feat && typeof x.feat === "object"), ft = {};
-  FEATURE_KEYS.forEach(function(k){ ft[k] = hasFeat ? x.feat[k] === true : (k === "OSD" || k === "AIRMODE"); });
+  FEATURE_KEYS.forEach(function(k){ ft[k] = hasFeat ? x.feat[k] === true : (k === "AIRMODE"); });
   m.extra = {
     feat:ft,
     pilot:String(x.pilot || "").slice(0, 16),
@@ -2236,6 +2401,29 @@ function beeperLines(model){
     return "beeper " + (model.beep[b.k] ? "" : "-") + b.k;
   });
 }
+function validateVtxTable(text){
+  var lines=[], bands=null, channels=null, powerlevels=null, bandRows={}, values=null, labels=null, bad=false;
+  String(text||"").replace(/\r/g,"").split("\n").forEach(function(raw){
+    var l=raw.replace(/#.*$/," ").trim(); if(!l) return;
+    var t=l.split(/\s+/); if(t[0].toLowerCase()!=="vtxtable"){bad=true;return;}
+    if(t[1]==="bands"&&t.length===3&&/^\d+$/.test(t[2])) bands=Number(t[2]);
+    else if(t[1]==="channels"&&t.length===3&&/^\d+$/.test(t[2])) channels=Number(t[2]);
+    else if(t[1]==="band"&&t.length===14&&/^\d+$/.test(t[2])&&/^[A-Z0-9_]{1,16}$/i.test(t[3])&&/^[A-Z0-9]$/i.test(t[4])&&/^(FACTORY|CUSTOM)$/i.test(t[5])){
+      var n=Number(t[2]), fs=t.slice(6).map(Number);
+      if(fs.length!==8 || fs.some(function(f){return !isFinite(f)||f<5000||f>5999;})) bad=true;
+      bandRows[n]=true;
+    }else if(t[1]==="powerlevels"&&t.length===3&&/^\d+$/.test(t[2])) powerlevels=Number(t[2]);
+    else if(t[1]==="powervalues"&&t.length>=3&&t.slice(2).every(function(x){return /^\d+$/.test(x)&&Number(x)<=65535;})) values=t.slice(2);
+    else if(t[1]==="powerlabels"&&t.length>=3&&t.slice(2).every(function(x){return /^[A-Z0-9._-]{1,8}$/i.test(x);})) labels=t.slice(2);
+    else bad=true;
+    lines.push(l);
+  });
+  if(!lines.length||!bands||bands<1||bands>8||channels!==8||Object.keys(bandRows).length!==bands) bad=true;
+  for(var i=1;i<=bands;i++) if(!bandRows[i]) bad=true;
+  if(powerlevels!==null && (powerlevels<1||powerlevels>8||!values||!labels||values.length!==powerlevels||labels.length!==powerlevels)) bad=true;
+  if(powerlevels===null&&(values||labels)) bad=true;
+  return {valid:!bad,lines:bad?[]:lines};
+}
 function cliFor(model){
   if(!model) return "";
   var out = [];
@@ -2271,6 +2459,7 @@ function cliFor(model){
   }
   if(on("osd")){
     out.push("# OSD");
+    out.push("feature OSD");
     out.push("set vcd_video_system = " + videoDef(model.video).k);
     out.push("set osd_profile = " + (model.prof[0] || 1));
     osdLines(model).forEach(function(e){
@@ -2300,12 +2489,13 @@ function cliFor(model){
       ["roll","pitch","yaw"].forEach(function(ax){ out.push("set " + ax + "_rc_rate = " + rt.rc); });
       ["roll","pitch","yaw"].forEach(function(ax){ out.push("set " + ax + "_srate = " + rt.srate); });
       ["roll","pitch","yaw"].forEach(function(ax){ out.push("set " + ax + "_expo = " + rt.expo); });
-      /* Gas-Kurve und Gas-Limit gehören laut CLI zum rateprofile. */
-      out.push("set thr_mid = " + rt.thrMid);
-      out.push("set thr_expo = " + rt.thrExpo);
-      out.push("set thr_hover = " + rt.thrHover);
-      out.push("set throttle_limit_type = " + rt.limitType);
-      out.push("set throttle_limit_percent = " + rt.limitPercent);
+      if(model.bfConfig&&model.bfConfig.rates&&model.bfConfig.rates.throttle){
+        out.push("set thr_mid = " + rt.thrMid);
+        out.push("set thr_expo = " + rt.thrExpo);
+        out.push("set thr_hover = " + rt.thrHover);
+        out.push("set throttle_limit_type = " + rt.limitType);
+        out.push("set throttle_limit_percent = " + rt.limitPercent);
+      }
     });
     out.push("rateprofile " + rr.active);   /* aktives Profil nach dem Flashen */
     out.push("");
@@ -2316,19 +2506,87 @@ function cliFor(model){
     out.push("");
   }
   if(on("failsafe")){
+    var fsc = normalizeFailsafe(model.fsCfg);
     out.push("# Failsafe");
-    /* Für später merken: Zusatzoptionen beim Umschalten des Failsafe-Verfahrens
-       (Stage 1 / Stage 2, Umschaltverhalten) gehören hier und in renderFail() rein. */
     out.push("set failsafe_procedure = " + model.fs);
+    out.push("set failsafe_delay = " + fsc.delay);
+    out.push("set failsafe_landing_time = " + fsc.landingTime);
+    out.push("set failsafe_throttle = " + fsc.throttle);
+    out.push("set failsafe_throttle_low_delay = " + fsc.throttleLowDelay);
+    out.push("set failsafe_recovery_delay = " + fsc.recoveryDelay);
+    out.push("set failsafe_stick_threshold = " + fsc.stickThreshold);
+    out.push("set failsafe_switch_mode = " + fsc.switchMode);
     out.push("");
   }
   if(on("extra")){
     out.push("# Zusätzliche Einstellungen");
     out.push("set small_angle = " + fx.smallAngle);
-    out.push("set vbat_min_cell_voltage = " + fx.vbatMin);
-    out.push("set vbat_max_cell_voltage = " + fx.vbatMax);
-    out.push("set vbat_warning_cell_voltage = " + fx.vbatWarn);
     out.push("");
+  }
+  var bc=normalizeBfConfig(model.bfConfig);
+  /* Keine Ports-Ausgabe: serial-Zuordnungen sind je FC-Target verschieden und
+     bleiben auf dem Zielcoper unangetastet. */
+  if(bfTabEnabled(model,"receiver")){
+    out.push("# Receiver · selected section enables Serial RX");
+    out.push("feature RX_SERIAL");
+    out.push("set serialrx_provider = "+bc.receiver.provider);
+    if(bc.receiver.map!=="AETR1234") out.push("map "+bc.receiver.map);
+    if(bc.receiver.telemetry!==null) out.push("feature "+(bc.receiver.telemetry?"":"-")+"TELEMETRY");
+    out.push("");
+  }
+  if(bfTabEnabled(model,"gps")){
+    out.push("# GPS · selected section enables GPS");
+    out.push("feature GPS");
+    out.push("set gps_provider = "+bc.gps.provider);
+    if(bc.gps.provider==="DRONECAN"){
+      out.push("set dronecan_enabled = ON");
+    }else{
+      out.push("set gps_auto_config = "+(bc.gps.autoConfig?"ON":"OFF"));
+      out.push("set gps_auto_baud = "+(bc.gps.autoBaud?"ON":"OFF"));
+      if(bc.gps.provider==="UBLOX") out.push("set gps_sbas_mode = "+bc.gps.sbas);
+    }
+    out.push("");
+  }
+  if(bfTabEnabled(model,"motors")){
+    var mc=bc.motors, motorLines=[];
+    if(mc.protocol) motorLines.push("set motor_pwm_protocol = "+mc.protocol);
+    if(mc.bidir!==null) motorLines.push("set dshot_bidir = "+(mc.bidir?"ON":"OFF"));
+    if(mc.motorStop!==null) motorLines.push("feature "+(mc.motorStop?"":"-")+"MOTOR_STOP");
+    if(motorLines.length){ out.push("# Motors · motor direction and output mapping deliberately unchanged"); out=out.concat(motorLines); out.push(""); }
+  }
+  if(bfTabEnabled(model,"vtx")&&bc.vtx.enabled){
+    var vt=validateVtxTable(bc.vtx.table);
+    if(vt.valid){ out.push("# VTX table · manufacturer-provided; verify local frequency rules"); out=out.concat(vt.lines); out.push(""); }
+  }
+  if(bfTabEnabled(model,"power")){
+    out.push("# Power & battery");
+    out.push("set vbat_min_cell_voltage = "+fx.vbatMin);
+    out.push("set vbat_max_cell_voltage = "+fx.vbatMax);
+    out.push("set vbat_warning_cell_voltage = "+fx.vbatWarn);
+    if(bc.power.batteryMeter) out.push("set battery_meter = "+bc.power.batteryMeter);
+    if(bc.power.currentMeter) out.push("set current_meter = "+bc.power.currentMeter);
+    if(bc.power.capacity!==null) out.push("set bat_capacity = "+bc.power.capacity);
+    out.push("");
+  }
+  if(bfTabEnabled(model,"blackbox")){
+    var bl=["feature BLACKBOX"];
+    if(bc.blackbox.device) bl.push("set blackbox_device = "+bc.blackbox.device);
+    if(bc.blackbox.sampleRate) bl.push("set blackbox_sample_rate = "+bc.blackbox.sampleRate);
+    if(bl.length){ out.push("# Blackbox"); out=out.concat(bl); out.push(""); }
+  }
+  if(bfTabEnabled(model,"ledstrip")){
+    var ll=["feature LED_STRIP"];
+    if(bc.ledstrip.profile) ll.push("set ledstrip_profile = "+bc.ledstrip.profile);
+    if(bc.ledstrip.brightness!==null) ll.push("set ledstrip_brightness = "+bc.ledstrip.brightness);
+    if(bc.ledstrip.color&&bc.ledstrip.profile==="RACE") ll.push("set ledstrip_race_color = "+bc.ledstrip.color);
+    if(ll.length){ out.push("# LED strip basics · layout and pin resources unchanged"); out=out.concat(ll); out.push(""); }
+  }
+  if(bfTabEnabled(model,"sensors")){
+    var sl=[];
+    if(bc.sensors.acc) sl.push("set acc_hardware = "+bc.sensors.acc);
+    if(bc.sensors.mag) sl.push("set mag_hardware = "+bc.sensors.mag);
+    if(bc.sensors.baro) sl.push("set baro_hardware = "+bc.sensors.baro);
+    if(sl.length){ out.push("# Sensor hardware selection only; no calibration/alignment"); out=out.concat(sl); out.push(""); }
   }
   var hasWrite = out.some(function(line){ return line && line.charAt(0) !== "#"; });
   out.push(hasWrite ? "save" : "# No writable settings selected");
@@ -2396,6 +2654,14 @@ function conflicts(model){
   });
   var vx = model.extra;
   if(vx && (vx.vbatWarn <= vx.vbatMin || vx.vbatWarn >= vx.vbatMax)) add("warn", T("cfVbatOrder"), "extra");
+  var fsc=normalizeFailsafe(model.fsCfg);
+  if(model.fs==="GPS-RESCUE"&&!bfTabEnabled(model,"gps")) add("warn",T("cfFsNoGps"),"failsafe");
+  if(model.fs==="AUTO-LAND"&&fsc.throttle<=1000) add("warn",T("cfFsLandThrottle"),"failsafe");
+  if(model.fs==="AUTO-LAND"&&fsc.landingTime===0) add("warn",T("cfFsLandTime"),"failsafe");
+  if(fsc.switchMode==="KILL") add("warn",T("cfFsKill"),"failsafe");
+  if(fsc.delay<2) add("warn",T("cfFsGuardShort"),"failsafe");
+  var bc=normalizeBfConfig(model.bfConfig);
+  if(bfTabEnabled(model,"vtx")&&bc.vtx.enabled&&!validateVtxTable(bc.vtx.table).valid) add("bad",T("bfVtxInvalid"),"vtx");
   return out;
 }
 
@@ -2464,7 +2730,7 @@ function detectSections(p, raw){
     alarms:/^set osd_(units|rssi_alarm|link_quality_alarm|rssi_dbm_alarm|cap_alarm|alt_alarm)\s*=/m.test(t),
     rates:Object.keys(p.rateProfiles).length > 0 || /^set (rates_type|roll_rc_rate|roll_srate|roll_expo|thr_mid)\s*=/m.test(t),
     adj:Object.keys(p.adj).length > 0,
-    failsafe:p.set.failsafe_procedure !== undefined,
+    failsafe:Object.keys(p.set).some(function(k){ return k.indexOf("failsafe_") === 0; }),
     extra:/^set (small_angle|vbat_(min|max|warning)_cell_voltage)\s*=/m.test(t)
   };
   var any = SECTION_KEYS.some(function(x){ return out[x.k]; });
@@ -2546,6 +2812,15 @@ function modelFromCli(text, nameHint){
   if(s.failsafe_procedure && ["DROP","AUTO-LAND","GPS-RESCUE"].indexOf(String(s.failsafe_procedure)) > -1){
     m.fs = String(s.failsafe_procedure);
   }
+  /* Alter Name failsafe_off_delay (0,1 s) wandert nach failsafe_landing_time (s). */
+  var landSrc = s.failsafe_landing_time !== undefined ? s.failsafe_landing_time :
+    (s.failsafe_off_delay !== undefined ? Math.round(Number(s.failsafe_off_delay) / 10) : undefined);
+  m.fsCfg = normalizeFailsafe({
+    delay:s.failsafe_delay, landingTime:landSrc, throttle:s.failsafe_throttle,
+    throttleLowDelay:s.failsafe_throttle_low_delay, recoveryDelay:s.failsafe_recovery_delay,
+    stickThreshold:s.failsafe_stick_threshold,
+    switchMode:String(s.failsafe_switch_mode || "").toUpperCase()
+  });
   [["small_angle","smallAngle"],["acc_trim_pitch","accPitch"],["acc_trim_roll","accRoll"],
    ["fpv_mix_degrees","camAngle"]].forEach(function(pair){
     if(s[pair[0]] !== undefined) m.extra[pair[1]] = extraRead(pair[1], s[pair[0]]);
@@ -2645,6 +2920,25 @@ function validate(text, model){
     out.push({ k:"ok", t:"failsafe_procedure = " + String(fs).toUpperCase(), d:["gesetzt.", "set.", "configurado."] });
   }
 
+  /* 5b) Failsafe-Details: nur warnen, wenn ein gesetzter Wert riskant ist */
+  var fsDelayN = p.set.failsafe_delay !== undefined ? Number(p.set.failsafe_delay) : NaN;
+  if(isFinite(fsDelayN) && fsDelayN < 2){
+    out.push({ k:"warn", t:"failsafe_delay = " + p.set.failsafe_delay, d:STR.cfFsGuardShort });
+  }
+  if(/^KILL$/i.test(String(p.set.failsafe_switch_mode || ""))){
+    out.push({ k:"warn", t:"failsafe_switch_mode = KILL", d:STR.cfFsKill });
+  }
+  if(/^AUTO[-_]LAND$/i.test(String(fs || ""))){
+    var fsThr = p.set.failsafe_throttle !== undefined ? Number(p.set.failsafe_throttle) : 1000;
+    if(!isFinite(fsThr) || fsThr <= 1000){
+      out.push({ k:"warn", t:"failsafe_throttle", d:STR.cfFsLandThrottle });
+    }
+    var fsLand = p.set.failsafe_landing_time !== undefined ? Number(p.set.failsafe_landing_time) : NaN;
+    if(isFinite(fsLand) && fsLand === 0){
+      out.push({ k:"warn", t:"failsafe_landing_time = 0", d:STR.cfFsLandTime });
+    }
+  }
+
   /* 6) Modes: ARM vorhanden, Bereich brauchbar */
   var arm = null;
   Object.keys(p.aux).forEach(function(i){ if(p.aux[i].mode === 0 && p.aux[i].hi > p.aux[i].lo) arm = p.aux[i]; });
@@ -2709,6 +3003,73 @@ function validate(text, model){
   return { list:out, missing:missing,
            stats:{ beepers:Object.keys(p.beeperSeen).length, sets:Object.keys(p.set).length,
                    osd:posCount, aux:Object.keys(p.aux).length, adj:list.length } };
+}
+
+/* ============================================================
+   Dump-Cut: aus einem dump all eine portable Datei für andere Copter.
+   Hardware-/Board-spezifisches fliegt raus und bleibt auf dem Zielcoper
+   unangetastet; das komplette Original liegt in m.sourceDump (.json),
+   wird aber nie in eine CLI geschrieben.
+   ============================================================ */
+var CUT_DROP_COMMANDS = {resource:1,timer:1,dma:1,serial:1,servo:1,smix:1,mmix:1,
+  vtxtable:1,defaults:1,batch:1,save:1,exit:1,name:1,get:1,version:1,status:1,
+  tasks:1,dump:1,diff:1,help:1,led:1};
+var CUT_KEEP_RX_SETS = {rx_min_usec:1,rx_max_usec:1};
+var CUT_DROP_SETS = {acc_hardware:1,acc_calibration:1,baro_hardware:1,baro_bustype:1,
+  mag_hardware:1,mag_bustype:1,gyro_to_use:1,align_board_roll:1,align_board_pitch:1,
+  align_board_yaw:1,vbat_scale:1,vbat_divider:1,vbat_multiplier:1,ibata_scale:1,
+  ibata_offset:1,current_meter_scale:1,current_meter_offset:1,battery_meter:1,
+  current_meter:1,bat_capacity:1,motor_pwm_protocol:1,min_throttle:1,max_throttle:1,
+  min_command:1,beeper_inversion:1,beeper_od:1,beeper_frequency:1,blackbox_device:1,
+  cpu_overclock:1,gyro_sync_denom:1,pid_process_denom:1,craft_name:1,
+  serialrx_provider:1,rx_provider:1,srxl2_unit_id:1,spektrum_sat_bind:1};
+var CUT_DROP_SET_RE = [/^gyro_[12]_/,/^motor_/,/^dshot_/,/^servo_/,/^sdcard_/,
+  /^flash_/,/^pinio_/,/^scheduler_/,/^rx_spi_/,/^frsky_spi_/,/^spektrum_sat_bind/,
+  /^accgain_/,/^acccal_/,/^board_align_/,/^stats_/,/^gimbal_/,/^dronecan_/,
+  /^serialrx_/];
+var CUT_DROP_FEATURES = {RX_SERIAL:1,RX_SPI:1,RX_PARALLEL_PWM:1,RX_PPM:1,RX_MSP:1,
+  RSSI_ADC:1,SOFTSERIAL:1};
+function cutDump(text){
+  var kept=[], removed={}, removedCount=0;
+  String(text||"").replace(/\r/g,"").split("\n").forEach(function(raw){
+    var l=raw.trim();
+    if(!l||l.charAt(0)==="#") return;
+    var t=l.split(/\s+/), cmd=(t[0]||"").toLowerCase();
+    function drop(kind){ removed[kind]=(removed[kind]||0)+1; removedCount++; }
+    if(CUT_DROP_COMMANDS[cmd]){ drop(cmd); return; }
+    if(cmd==="feature"&&t.length>1){
+      var fn=t[1].replace(/^-/,"").toUpperCase();
+      if(CUT_DROP_FEATURES[fn]){ drop("feature "+fn); return; }
+      kept.push(l); return;
+    }
+    if(cmd==="set"){
+      var m=l.match(/^set\s+([a-z0-9_]+)\s*=\s*(.+)$/i), key=m?m[1].toLowerCase():"";
+      if(!key){ kept.push(l); return; }
+      if(key==="failsafe_off_delay"){
+        var secs=Math.max(0,Math.min(250,Math.round(Number(m[2])/10)||0));
+        kept.push("# "+T("cutTranslated")+": "+String(m[2]).trim()+" -> "+secs);
+        kept.push("set failsafe_landing_time = "+secs);
+        return;
+      }
+      if(key.indexOf("rx_")===0&&!CUT_KEEP_RX_SETS[key]){ drop("set "+key); return; }
+      if(CUT_DROP_SETS[key]){ drop("set "+key); return; }
+      for(var i=0;i<CUT_DROP_SET_RE.length;i++){
+        if(CUT_DROP_SET_RE[i].test(key)){ drop("set "+key); return; }
+      }
+      kept.push(l); return;
+    }
+    kept.push(l);
+  });
+  var kinds=Object.keys(removed).sort();
+  var head=["# FlowState cut · "+T("cutHead"),
+    "# FlowState · "+T("cutStats").replace("{k}",kept.length).replace("{r}",removedCount)];
+  if(kinds.length) head.push("# FlowState · "+T("cutKinds").replace("{k}",kinds.slice(0,12).join(", ")+(kinds.length>12?" …":"")));
+  head.push("# FlowState · "+T("cutKept"));
+  head.push("# FlowState · "+T("bfTargetCheck"));
+  head.push("# FlowState · "+T("cutVersion"));
+  var body=head.concat([""]).concat(kept);
+  body.push("save");
+  return {text:body.join("\n")+"\n",kept:kept.length,removed:removedCount,kinds:kinds};
 }
 
 /* ============================================================
@@ -3033,6 +3394,8 @@ function renderRates(){
   var m = curModel();
   if(!m){ $("rateChart").innerHTML = ""; return; }
   var cfg = activeRates(m);
+  var throttleToggle=document.querySelector('[data-bfconfig="rates.throttle"]');
+  if(throttleToggle) throttleToggle.checked=!!(m.bfConfig&&m.bfConfig.rates&&m.bfConfig.rates.throttle);
   var lim = ratesLabels(cfg.type);
   var profOpts = [];
   for(var pi=0; pi<RATE_COUNT; pi++){
@@ -3057,7 +3420,7 @@ function renderRates(){
       '<span class="sv">' + cfg[pair[1]] + '</span></div></label>';
   });
   $("rateHint").textContent = L3(ratesType(cfg.type).d);
-  drawRateChart(cfg);
+  drawRateChart(cfg); drawThrottleChart(cfg);
 }
 function drawRateChart(cfg){
   var W = 300, H = 200, pad = 8;
@@ -3086,6 +3449,29 @@ function drawRateChart(cfg){
   $("rateMax").textContent = T("rateAtEnd") + " " + Math.round(rateAt(1, cfg)) + " °/s · " +
     T("rateAtHalf") + " " + Math.round(rateAt(0.5, cfg)) + " °/s";
 }
+function drawThrottleChart(cfg){
+  var svg=$("throttleChart"); if(!svg) return;
+  var W=300,H=170,pad=16,curve=[],linear=[];
+  for(var i=0;i<=50;i++){
+    var x=i/50, px=pad+x*(W-2*pad), y=throttleAt(x,cfg);
+    curve.push((i?"L":"M")+px.toFixed(1)+" "+(H-pad-y*(H-2*pad)).toFixed(1));
+    linear.push((i?"L":"M")+px.toFixed(1)+" "+(H-pad-x*(H-2*pad)).toFixed(1));
+  }
+  var grid=[];
+  for(var k=1;k<4;k++){
+    var v=pad+k*(W-2*pad)/4,h=pad+k*(H-2*pad)/4;
+    grid.push('<line x1="'+v+'" y1="'+pad+'" x2="'+v+'" y2="'+(H-pad)+'" class="cgrid"/>');
+    grid.push('<line x1="'+pad+'" y1="'+h+'" x2="'+(W-pad)+'" y2="'+h+'" class="cgrid"/>');
+  }
+  var mid=Math.max(0.01,Math.min(0.99,(Number(cfg.thrMid)||0)/100)),hover=Math.max(0,Math.min(1,(Number(cfg.thrHover)||0)/100));
+  var mx=pad+mid*(W-2*pad),my=H-pad-hover*(H-2*pad);
+  svg.innerHTML=grid.join("")+'<path d="'+linear.join(" ")+'" class="clin"/><path d="'+curve.join(" ")+'" class="ccur"/>'+ 
+    '<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="3.5" class="ccur"/>'+ 
+    '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" class="caxis"/>'+ 
+    '<text x="'+pad+'" y="10" class="clbl">100%</text><text x="'+pad+'" y="'+(H-2)+'" class="clbl">0%</text>';
+  var summary=($("throttleSummary"));
+  if(summary) summary.textContent=Math.round(mid*100)+"% "+T("thrMid")+" → "+Math.round(hover*100)+"% "+T("thrHover")+" · Expo "+Math.round((Number(cfg.thrExpo)||0))+"%";
+}
 
 /* Erst nach einer Änderung oder dem Prüfen zeigen, was auffällt. */
 function showHints(){
@@ -3101,7 +3487,7 @@ function renderIssues(){
     var list = conflicts(m).filter(function(x){
       if(!x.section) return true;
       var tags = Array.isArray(x.section) ? x.section : [x.section];
-      return tags.every(function(k){ return sec[k] !== false; });
+      return tags.every(function(k){ var tab=tabForSection(k); return sec[k] !== false && (!tab || bfTabEnabled(m,tab)); });
     });
     if(!list.length){
       html = '<div class="issue ok"><span class="m"></span><span>' + esc(T("noConflict")) + '</span></div>';
@@ -3119,8 +3505,16 @@ function renderIssues(){
 
 function renderFail(){
   var m = curModel();
-  if(!m){ $("vtxBody").innerHTML = ""; return; }
-  $("vtxBody").innerHTML =
+  if(!m){ $("failsafeBody").innerHTML = ""; return; }
+  var f = normalizeFailsafe(m.fsCfg);
+  function num(key, label, hint, min, max){
+    return '<label style="display:grid;gap:3px;min-width:0" title="' + esc(T(hint)) + '">' +
+      '<span style="font-size:11.5px;color:var(--muted)">' + esc(T(label)) + '</span>' +
+      '<input type="number" min="' + min + '" max="' + max + '" step="1" value="' + f[key] +
+        '" data-fskey="' + key + '" aria-label="' + esc(T(label)) + '" style="max-width:150px">' +
+      '<span class="cmd">set ' + FS_CMD[key] + ' = ' + f[key] + '</span></label>';
+  }
+  $("failsafeBody").innerHTML =
     '<div class="opt ' + (m.fs === "GPS-RESCUE" ? "imp" : "comf") + '" style="grid-template-columns:1fr">' +
       '<div class="txt"><div class="t">' + esc(T("fsTitle")) + '</div>' +
       '<div class="d">' + esc(T("fsHint")) + '</div>' +
@@ -3129,7 +3523,28 @@ function renderFail(){
           return '<option value="' + v + '"' + (m.fs === v ? " selected" : "") + '>' + v + '</option>';
         }).join("") +
       '</select><div class="cmd">set failsafe_procedure = ' + m.fs + '</div></div></div>' +
-    '<p class="hint" style="margin:8px 0 0">' + esc(T("fsNoVtx")) + '</p>';
+    '<div class="opt comf" style="grid-template-columns:1fr;margin-top:9px">' +
+      '<div class="txt"><div class="t">' + esc(T("fsDetailTitle")) + '</div>' +
+      '<div class="d">' + esc(T("fsDetailHint")) + '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:9px">' +
+        num("delay","fsDelay","fsDelayHint",1,200) +
+        num("landingTime","fsLandingTime","fsLandingTimeHint",0,250) +
+        num("throttle","fsThrottle","fsThrottleHint",750,2250) +
+        num("throttleLowDelay","fsThrottleLowDelay","fsThrottleLowDelayHint",0,300) +
+        num("recoveryDelay","fsRecoveryDelay","fsRecoveryDelayHint",1,200) +
+        num("stickThreshold","fsStickThreshold","fsStickThresholdHint",0,50) +
+      '</div>' +
+      '<div style="margin-top:9px">' +
+        '<label style="display:grid;gap:3px;min-width:0;max-width:260px" title="' + esc(T("fsSwitchModeHint")) + '">' +
+          '<span style="font-size:11.5px;color:var(--muted)">' + esc(T("fsSwitchMode")) + '</span>' +
+          '<select data-fskey="switchMode" aria-label="' + esc(T("fsSwitchMode")) + '">' +
+            ["STAGE1","STAGE2","KILL"].map(function(v){
+              return '<option value="' + v + '"' + (f.switchMode === v ? " selected" : "") + '>' + v + '</option>';
+            }).join("") +
+          '</select>' +
+          '<span class="cmd">set failsafe_switch_mode = ' + f.switchMode + '</span></label>' +
+        '<p class="hint" style="margin-bottom:0">' + esc(T("fsSwitchModeHint")) + '</p>' +
+      '</div></div></div>';
 }
 function renderExtra(){
   var m = curModel();
@@ -3210,18 +3625,13 @@ function renderExtra(){
           '<span>' + esc(T("angleSwitch")) + '</span></label>' +
         numField("smallAngle", "smallAngle") +
       '</div></div>';
-  var volts =
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:9px">' +
-      numField("vbatMin", "vMin") + numField("vbatMax", "vMax") + numField("vbatWarn", "vWarn") +
-    '</div>';
   $("alarmsBody").innerHTML = card("extraOsdTitle", "extraOsdHint", osdBits);
   $("featuresBody").innerHTML =
     card("featTitle", "featHint", '<div class="checks" style="margin-top:9px">' + features + '</div>') +
     '<div class="opt comf" style="grid-template-columns:1fr">' +
       '<div class="txt"><div class="t">' + esc(T("craftTitle")) + '</div>' +
       '<div class="d">' + esc(T("craftHint")) + '</div>' + ident + '</div></div>' +
-    '<div style="margin-top:9px">' + align + '</div>' +
-    card("voltTitle", "voltHint", volts);
+    '<div style="margin-top:9px">' + align + '</div>';
 }
 
 /* ============================================================
@@ -3274,6 +3684,7 @@ function renderAll(){
   renderIssues();
   renderFail();
   renderExtra();
+  renderCutStatus();
   renderCli();
 }
 
@@ -3281,6 +3692,7 @@ function renderAll(){
    Validierungs-Tab
    ============================================================ */
 var lastFix = "";
+var lastCut = "", lastSource = "";
 function renderVal(res){
   var box = $("valList");
   if(!res.list.length || (res.list.length === 1 && res.list[0].k === "info" && res.list[0].t === T("nothing"))){
@@ -3314,6 +3726,17 @@ function runValidate(){
   if(!txt.trim()){ renderVal({ list:[{ k:"info", t:T("nothing") }], missing:[], stats:{} }); toast(T("nothing"), "bad"); return; }
   var res = validate(txt, curModel());
   renderVal(res);
+}
+function renderCutStatus(){
+  var m = curModel(), el = $("srcStatus"), btn = $("btnSrcClear");
+  if(!el) return;
+  if(m && m.sourceDump){
+    el.textContent = T("srcSaved").replace("{k}", (m.sourceDump.length / 1024).toFixed(1));
+    if(btn) btn.disabled = false;
+  }else{
+    el.textContent = T("srcNone");
+    if(btn) btn.disabled = true;
+  }
 }
 
 /* ============================================================
@@ -3632,6 +4055,59 @@ function bfCatalog(k){
   BF_TAB_CATALOG.forEach(function(x){ if(x.k===k) found=x; });
   return found;
 }
+function bfCfgSelect(path, label, value, options){
+  return '<label style="display:grid;gap:4px;min-width:170px;flex:1"><span class="hint" style="margin:0">'+esc(T(label))+'</span><select data-bfconfig="'+path+'">'+options.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(value)===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>';
+}
+function bfCfgText(path, label, value, placeholder){
+  return '<label style="display:grid;gap:4px;min-width:170px;flex:1"><span class="hint" style="margin:0">'+esc(T(label))+'</span><input type="text" maxlength="12" data-bfconfig="'+path+'" value="'+esc(value||'')+'" placeholder="'+esc(placeholder||'UART2')+'"></label>';
+}
+function bfCfgCheck(path,label,value){
+  return '<label class="chkline"><input type="checkbox" data-bfconfig="'+path+'"'+(value?' checked':'')+'><span>'+esc(T(label))+'</span></label>';
+}
+function bfCfgNumber(path,label,value,min,max,step){
+  return '<label style="display:grid;gap:4px;min-width:150px;flex:1"><span class="hint" style="margin:0">'+esc(T(label))+'</span><input type="number" data-bfconfig="'+path+'" min="'+min+'" max="'+max+'" step="'+(step||1)+'" value="'+(value===null||value===undefined?'':esc(value))+'"></label>';
+}
+function bfExtraVoltage(k,label,m){
+  var meta=extraMeta(k),val=m.extra[k];
+  return '<label style="display:grid;gap:4px;min-width:145px;flex:1"><span class="hint" style="margin:0">'+esc(T(label))+' · V</span><input type="number" min="'+meta[0]+'" max="'+meta[1]+'" step="0.01" data-extrakey="'+k+'" value="'+extraShown(k,val)+'"><span class="cmd">'+esc(extraCmd(k,extraRead(k,val)))+'</span></label>';
+}
+function renderCustomBfPanel(k,m,label){
+  var c=normalizeBfConfig(m.bfConfig), body='', note='';
+  if(k==='receiver'){
+    var tri=[['KEEP',T('bfSensorKeep')],['ON',T('bfMotorOn')],['OFF',T('bfMotorOff')]];
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+      bfCfgSelect('receiver.provider','bfRxProvider',c.receiver.provider,[['CRSF','CRSF / ExpressLRS'],['SBUS','SBUS'],['IBUS','IBUS'],['FPORT','FPORT'],['GHST','GHST'],['SPEKTRUM','Spektrum'],['SRXL2','SRXL2'],['SUMD','SUMD'],['SUMH','SUMH'],['XBUS_MODE_B','XBUS Mode B'],['XBUS_MODE_B_RJ01','XBUS Mode B RJ01'],['JETIEXBUS','JetiEXBUS']])+ 
+      bfCfgSelect('receiver.map','bfRxMap',c.receiver.map,[['AETR1234','AETR1234'],['TAER1234','TAER1234']])+ 
+      bfCfgSelect('receiver.telemetry','bfRxTelemetry',c.receiver.telemetry===true?'ON':(c.receiver.telemetry===false?'OFF':'KEEP'),tri)+'</div>'+ 
+      '<p class="hint">'+esc(T('bfRxHint'))+'</p>';
+  }else if(k==='gps'){
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+bfCfgSelect('gps.provider','bfGpsProvider',c.gps.provider,[['UBLOX','UBLOX'],['NMEA','NMEA'],['DRONECAN','DRONECAN · CAN-capable target']])+bfCfgSelect('gps.sbas','bfGpsSbas',c.gps.sbas,[['AUTO','AUTO'],['EGNOS','EGNOS · Europa'],['WAAS','WAAS · Nordamerika'],['MSAS','MSAS · Japan'],['GAGAN','GAGAN · Indien']])+'</div>'+ 
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:9px">'+bfCfgCheck('gps.autoConfig','bfGpsAutoConfig',c.gps.autoConfig)+bfCfgCheck('gps.autoBaud','bfGpsAutoBaud',c.gps.autoBaud)+'</div>'+ 
+      '<p class="hint">'+esc(T('bfGpsHint'))+'</p>';
+  }else if(k==='motors'){
+    var tri2=[['KEEP',lgi()===0?'Unverändert':(lgi()===1?'Keep unchanged':'Sin cambios')],['ON',T('bfMotorOn')],['OFF',T('bfMotorOff')]];
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+bfCfgSelect('motors.protocol','bfMotorProtocol',c.motors.protocol,[['',T('bfMotorNone')],['DSHOT300','DShot 300'],['DSHOT600','DShot 600']])+bfCfgSelect('motors.bidir','bfMotorBidir',c.motors.bidir===true?'ON':(c.motors.bidir===false?'OFF':'KEEP'),tri2)+bfCfgSelect('motors.motorStop','bfMotorStop',c.motors.motorStop===true?'ON':(c.motors.motorStop===false?'OFF':'KEEP'),tri2)+'</div>'+ 
+      '<p class="hint">'+esc(T('bfMotorHint'))+'</p>';
+  }else if(k==='vtx'){
+    body=bfCfgCheck('vtx.enabled','bfVtxEnable',c.vtx.enabled)+
+      '<label style="display:grid;gap:5px;margin-top:8px"><span class="hint" style="margin:0">'+esc(T('bfVtxTitle'))+'</span><textarea rows="7" maxlength="12000" data-bfconfig="vtx.table" placeholder="'+esc(T('bfVtxTablePh'))+'">'+esc(c.vtx.table)+'</textarea></label>'+ 
+      '<p class="hint">'+esc(T('bfVtxHint'))+'</p>';
+  }else if(k==='power'){
+    var pTri=[['',T('bfSensorKeep')],['ADC','ADC'],['ESC','ESC'],['NONE','NONE']];
+    var iTri=[['',T('bfSensorKeep')],['ADC','ADC'],['ESC','ESC'],['VIRTUAL','VIRTUAL'],['MSP','MSP'],['NONE','NONE']];
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+bfCfgSelect('power.batteryMeter','bfBatteryMeter',c.power.batteryMeter,pTri)+bfCfgSelect('power.currentMeter','bfCurrentMeter',c.power.currentMeter,iTri)+bfCfgNumber('power.capacity','bfCapacity',c.power.capacity,0,20000,50)+'</div>'+ 
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+bfExtraVoltage('vbatMin','vMin',m)+bfExtraVoltage('vbatWarn','vWarn',m)+bfExtraVoltage('vbatMax','vMax',m)+'</div><p class="hint">'+esc(T('bfPowerHint'))+'</p>';
+  }else if(k==='blackbox'){
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+bfCfgSelect('blackbox.device','bfBlackboxDevice',c.blackbox.device,[['','KEEP'],['NONE','NONE'],['SPIFLASH','SPIFLASH'],['SDCARD','SDCARD'],['SERIAL','SERIAL']])+bfCfgSelect('blackbox.sampleRate','bfBlackboxRate',c.blackbox.sampleRate,[['','KEEP'],['1/1','1/1'],['1/2','1/2'],['1/4','1/4'],['1/8','1/8'],['1/16','1/16']])+'</div><p class="hint">'+esc(T('bfBlackboxHint'))+'</p>';
+  }else if(k==='ledstrip'){
+    var colors=['BLACK','WHITE','RED','ORANGE','YELLOW','LIME_GREEN','GREEN','MINT_GREEN','CYAN','LIGHT_BLUE','BLUE','DARK_VIOLET','MAGENTA','DEEP_PINK'];
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+bfCfgSelect('ledstrip.profile','bfLedProfile',c.ledstrip.profile,[['','KEEP'],['STATUS','STATUS'],['RACE','RACE'],['BEACON','BEACON']])+bfCfgNumber('ledstrip.brightness','bfLedBrightness',c.ledstrip.brightness,5,100,1)+bfCfgSelect('ledstrip.color','bfLedColor',c.ledstrip.color,[['','KEEP']].concat(colors.map(function(x){return [x,x];})))+'</div><p class="hint">'+esc(T('bfLedHint'))+'</p>';
+  }else if(k==='sensors'){ 
+    var sopts=[['',T('bfSensorKeep')],['AUTO',T('bfSensorAuto')],['NONE',T('bfSensorNone')]];
+    body='<div style="display:flex;gap:10px;flex-wrap:wrap">'+bfCfgSelect('sensors.acc','bfSensorAcc',c.sensors.acc,sopts)+bfCfgSelect('sensors.mag','bfSensorMag',c.sensors.mag,sopts)+bfCfgSelect('sensors.baro','bfSensorBaro',c.sensors.baro,sopts)+'</div><p class="hint">'+esc(T('bfSensorsHint'))+'</p>';
+  }
+  return '<div class="bfpanel" id="bfPanel_extra_'+k+'" role="tabpanel" aria-labelledby="bfTab_'+k+'" data-bftab="'+k+'" hidden><div class="sec"><div class="body"><h2>'+label+'</h2>'+body+'</div></div></div>';
+}
 function renderBfTabs(){
   var m=curModel(), nav=document.querySelector(".bftabs"), extra=$("bfExtraPanels");
   if(!m || !nav || !extra) return;
@@ -3641,7 +4117,9 @@ function renderBfTabs(){
     var panelKey=info.panel || "extra_"+k;
     var label=esc(T(info.t));
     buttons.push('<button type="button" class="bftab" role="tab" id="bfTab_'+k+'" aria-controls="bfPanel_'+panelKey+'" aria-selected="false" data-bftab="'+k+'">'+label+'</button>');
-    if(!info.panel){
+    if(info.custom){
+      panels.push(renderCustomBfPanel(k,m,label));
+    }else if(!info.panel){
       panels.push('<div class="bfpanel" id="bfPanel_extra_'+k+'" role="tabpanel" aria-labelledby="bfTab_'+k+'" data-bftab="'+k+'" hidden><div class="sec"><div class="body"><h2>'+label+'</h2><p class="hint">'+esc(T("bfTabUnsupported").replace("{tab}",T(info.t)))+'</p></div></div></div>');
     }
   });
@@ -3653,12 +4131,25 @@ function renderBfTabs(){
 function renderBfTabOptions(){
   var m=curModel(),box=$("bfTabOptions"); if(!m||!box) return;
   var chosen=normalizeBfTabs(m.bfTabs);
-  box.innerHTML=BF_TAB_CATALOG.map(function(x){
-    var checked=chosen.indexOf(x.k)>-1;
-    return '<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px">'+
-      '<input type="checkbox" data-bf-tab="'+x.k+'"'+(checked?' checked':'')+'>'+esc(T(x.t))+
-      (x.panel?'':' <span class="hint" style="margin:0">· '+esc(T("tabPlaceholder"))+'</span>')+'</label>';
-  }).join("");
+  function group(key,title){
+    var rows=BF_TAB_CATALOG.filter(function(x){return x.group===key;}).map(function(x){
+      var checked=chosen.indexOf(x.k)>-1;
+      return '<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px">'+
+        '<input type="checkbox" data-bf-tab="'+x.k+'"'+(checked?' checked':'')+'>'+esc(T(x.t))+'</label>';
+    }).join("");
+    return '<section style="margin:10px 0 14px"><h3 style="font-size:13px;margin:0 0 7px;color:var(--muted)" data-i18n="'+title+'">'+esc(T(title))+'</h3><div style="display:flex;gap:7px;flex-wrap:wrap">'+rows+'</div></section>';
+  }
+  box.innerHTML=group("core","bfCoreGroup")+group("optional","bfOptionalGroup");
+  var coreOnly=chosen.length===BF_CORE_TABS.length&&BF_CORE_TABS.every(function(k){return chosen.indexOf(k)>-1;});
+  var throttle=!!(m.bfConfig&&m.bfConfig.rates&&m.bfConfig.rates.throttle);
+  [].forEach.call(document.querySelectorAll("[data-bf-preset]"),function(b){
+    var key=b.getAttribute("data-bf-preset"),active=coreOnly&&(key==="ratesThrottle"?throttle:!throttle);
+    b.setAttribute("aria-pressed",active?"true":"false");
+    b.classList.toggle("primary",active); b.classList.toggle("ghost",!active);
+  });
+  var allBtn=$("btnAllBfTabs"),allSelected=chosen.length===BF_TAB_CATALOG.length;
+  if(allBtn){ allBtn.setAttribute("aria-pressed",allSelected?"true":"false"); allBtn.classList.toggle("primary",allSelected); allBtn.classList.toggle("ghost",!allSelected); }
+  applyLang();
 }
 function setBfTab(name){
   var m=curModel(), keys=m?normalizeBfTabs(m.bfTabs):BF_DEFAULT_TABS;
@@ -3715,6 +4206,21 @@ function applyAll(){ renderAll(); applyLang(); }
    Events
    ============================================================ */
 document.addEventListener("click", function(e){
+  var allTabs=e.target.closest && e.target.closest("#btnAllBfTabs");
+  if(allTabs){
+    var allModel=curModel(); if(!allModel) return;
+    allModel.bfTabs=BF_TAB_CATALOG.map(function(x){return x.k;});
+    allModel.updatedAt=Date.now(); save(); renderAll(); renderCli(); return;
+  }
+  var preset=e.target.closest && e.target.closest("[data-bf-preset]");
+  if(preset){
+    var pm=curModel(); if(!pm) return;
+    pm.bfTabs=BF_CORE_TABS.slice();
+    var pc=normalizeBfConfig(pm.bfConfig); pc.rates.throttle=preset.getAttribute("data-bf-preset")==="ratesThrottle"; pm.bfConfig=pc;
+    pm.updatedAt=Date.now(); save(); renderAll(); renderCli();
+    if(BF_CORE_TABS.indexOf(bfTabCurrent)<0) setBfTab("config");
+    return;
+  }
   var tab = e.target.closest && e.target.closest(".tabs [data-tab]");
   if(tab){
     var tn = tab.getAttribute("data-tab");
@@ -3856,6 +4362,14 @@ document.addEventListener("change", function(e){
 });
 document.addEventListener("input", function(e){
   var m = curModel(); if(!m) return;
+  var fk = e.target.getAttribute && e.target.getAttribute("data-fskey");
+  if(fk && e.target.tagName === "INPUT"){
+    setFailsafeKey(m, fk, e.target.value);
+    m.updatedAt = Date.now();
+    var fcmd = e.target.parentNode.querySelector(".cmd");
+    if(fcmd && FS_CMD[fk]) fcmd.textContent = "set " + FS_CMD[fk] + " = " + normalizeFailsafe(m.fsCfg)[fk];
+    save(); renderCli(); return;
+  }
   var ek = e.target.getAttribute && e.target.getAttribute("data-extrakey");
   if(ek && e.target.tagName === "INPUT"){
     var cmd;
@@ -3946,7 +4460,7 @@ document.addEventListener("input", function(e){
     if(tk === "limitType") tc.limitType = e.target.value === "SCALE" || e.target.value === "CLIP" ? e.target.value : "OFF";
     else tc[tk] = Math.round(Number(e.target.value)) || 0;
     m.updatedAt = Date.now();
-    save(); renderCli();
+    save(); drawThrottleChart(tc); renderCli();
     return;
   }
   if(e.target.id === "f_posX" || e.target.id === "f_posY"){
@@ -3976,6 +4490,15 @@ document.addEventListener("change", function(e){
     m.bfTabs=normalizeBfTabs(tabs); m.updatedAt=Date.now(); save(); renderAll(); renderCli();
     if(tabs.indexOf(bfTabCurrent)<0) setBfTab(tabs[0]);
     return;
+  }
+  var bcpath=e.target.getAttribute && e.target.getAttribute("data-bfconfig");
+  if(bcpath){
+    var bc=normalizeBfConfig(m.bfConfig), parts=bcpath.split("."), group=parts[0], key=parts[1];
+    if(!bc[group] || !key) return;
+    var raw=e.target.type==="checkbox"?e.target.checked:e.target.value;
+    if((group==="receiver"&&key==="telemetry") || (group==="motors"&&(key==="bidir"||key==="motorStop")) || ((group==="blackbox"||group==="ledstrip")&&key==="enabled")) raw=raw==="ON"?true:(raw==="OFF"?false:null);
+    bc[group][key]=raw; m.bfConfig=normalizeBfConfig(bc); m.updatedAt=Date.now(); save();
+    renderBfTabs(); renderCli(); renderIssues(); return;
   }
   var eu = e.target.getAttribute && e.target.getAttribute("data-extrakey");
   if(eu === "units"){
@@ -4034,6 +4557,13 @@ document.addEventListener("change", function(e){
 
   if(e.target.id === "fsSel"){
     m.fs = e.target.value; m.updatedAt = Date.now();
+    save(); renderFail(); renderCli(); renderIssues();
+    return;
+  }
+  var fkc = e.target.getAttribute && e.target.getAttribute("data-fskey");
+  if(fkc){
+    setFailsafeKey(m, fkc, e.target.value);
+    m.updatedAt = Date.now();
     save(); renderFail(); renderCli(); renderIssues();
     return;
   }
@@ -4132,6 +4662,7 @@ $("importFile").addEventListener("change", function(e){
     var nm = f.name.replace(/\.(txt|cfg)$/i, "").slice(0, 60);
     var m = modelFromCli(txt, nm);
     if(!m){ toast(T("importFail"), "bad"); return; }
+    m.sourceDump = txt.slice(0, 100000);
     data.models.push(m);
     prefs.lastModel = m.id; osdSel = null;
     save(); savePrefs(false); hintsArmed = true; renderAll(); applyLang();
@@ -4181,6 +4712,46 @@ $("btnUseModel").addEventListener("click", function(){
   if(!m){ toast(T("nothing"), "bad"); return; }
   $("f_diff").value = cliFor(m);
   runValidate();
+});
+$("btnCut").addEventListener("click", function(){
+  showHints();
+  var txt = $("f_diff").value;
+  if(!txt.trim()){ toast(T("nothing"), "bad"); return; }
+  var r = cutDump(txt);
+  if(!r.kept){ toast(T("cutEmpty"), "bad"); return; }
+  lastCut = r.text; lastSource = txt;
+  $("cutOut").textContent = r.text;
+  $("cutMeta").textContent = T("cutStats").replace("{k}", r.kept).replace("{r}", r.removed) +
+    (r.kinds.length ? " · " + T("cutKinds").replace("{k}", r.kinds.slice(0, 12).join(", ")) : "");
+  var m = curModel();
+  if(m){ m.sourceDump = txt.slice(0, 100000); m.updatedAt = Date.now(); save(); renderCutStatus(); }
+  toast(T("cutStats").replace("{k}", r.kept).replace("{r}", r.removed), "ok");
+});
+$("btnCutCopy").addEventListener("click", function(){
+  if(!lastCut){ toast(T("nothing"), "bad"); return; }
+  copyText(lastCut, T("copied"));
+});
+$("btnCutFile").addEventListener("click", function(){
+  if(!lastCut){ toast(T("nothing"), "bad"); return; }
+  var m = curModel();
+  var ok = download("flowstate-cut-" + (m && m.name ? slug(m.name) : "dump") + ".txt", lastCut);
+  toast(ok ? T("saved") : T("fileFail"), ok ? "ok" : "bad");
+});
+$("btnCutToBuild").addEventListener("click", function(){
+  if(!lastCut){ toast(T("nothing"), "bad"); return; }
+  var m = modelFromCli(lastCut, T("cutToBuild"));
+  if(!m){ toast(T("importFail"), "bad"); return; }
+  m.sourceDump = String(lastSource || "").slice(0, 100000);
+  data.models.push(m);
+  prefs.lastModel = m.id; osdSel = null;
+  save(); savePrefs(false); hintsArmed = true; renderAll(); applyLang();
+  setTab("build");
+  toast(T("importOk"), "ok");
+});
+$("btnSrcClear").addEventListener("click", function(){
+  var m = curModel(); if(!m || !m.sourceDump) return;
+  m.sourceDump = ""; m.updatedAt = Date.now(); save(); renderCutStatus();
+  toast(T("srcCleared"), "ok");
 });
 $("btnCopyFix").addEventListener("click", function(){
   if(!lastFix){ toast(T("fixNone"), "ok"); return; }

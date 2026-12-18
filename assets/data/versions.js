@@ -2,7 +2,7 @@
 // Nach jeder Änderung an versions.json neu erzeugen.
 window.FLOWSTATE_DATA = {
   "schema": 4,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "programs": [
     {
       "id": "hangar",
@@ -215,7 +215,10 @@ window.FLOWSTATE_DATA = {
           "Prüfung vor dem Schreiben, offene Punkte einzeln benannt",
           "Mehrere Modelle getrennt, jedes mit eigenem Stand",
           "Deutsch, Englisch und Spanisch, Ozean, Sand und Drakn",
-          "Eine HTML-Datei, keine fremden Ressourcen"
+          "Eine HTML-Datei, keine fremden Ressourcen",
+          "Dump cutten: nur tragbare Zeilen übernehmen",
+          "Gas-Kurve als Diagramm neben den Raten",
+          "Empfänger, GPS, Strom, LED und Blackbox mit eigenem Panel"
         ],
         "en": [
           "Switches, beeper, OSD, adjustments and rates in one flow",
@@ -224,7 +227,10 @@ window.FLOWSTATE_DATA = {
           "Check before writing, open points named one by one",
           "Several models kept apart, each with its own state",
           "German, English and Spanish, Ocean, Sand and Drakn",
-          "One HTML file, no external resources"
+          "One HTML file, no external resources",
+          "Cut a dump: take only the portable lines",
+          "Throttle curve as a diagram next to the rates",
+          "Receiver, GPS, power, LED and blackbox each with their own panel"
         ],
         "es": [
           "Interruptores, beeper, OSD, ajustes y rates en un flujo",
@@ -233,22 +239,25 @@ window.FLOWSTATE_DATA = {
           "Revisión antes de escribir, lo pendiente se nombra por separado",
           "Varios modelos separados, cada uno con su estado",
           "Alemán, inglés y español, Ocean, Sand y Drakn",
-          "Un solo archivo HTML, sin recursos externos"
+          "Un solo archivo HTML, sin recursos externos",
+          "Recortar el dump: llevarte solo las líneas portables",
+          "Curva de gas como diagrama junto a los rates",
+          "Receptor, GPS, energía, LED y blackbox con panel propio"
         ]
       },
       "meta": {
         "de": [
-          "1 Datei · 253 KB",
+          "1 Datei · 306 KB",
           "Schalter, Beeper, OSD, Raten",
           "Web Serial in Chrome, Edge, Opera"
         ],
         "en": [
-          "1 file · 253 KB",
+          "1 file · 306 KB",
           "switches, beeper, OSD, rates",
           "Web Serial in Chrome, Edge, Opera"
         ],
         "es": [
-          "1 archivo · 253 KB",
+          "1 archivo · 306 KB",
           "interruptores, beeper, OSD, rates",
           "Web Serial en Chrome, Edge, Opera"
         ]
@@ -468,26 +477,26 @@ window.FLOWSTATE_DATA = {
       ]
     },
     {
-      "id": "presets-0.2.0-beta.11",
+      "id": "presets-0.2.0-beta.12",
       "program": "presets",
-      "version": "v0.2.0-beta.11",
+      "version": "v0.2.0-beta.12",
       "channel": "beta",
-      "released": "2026-12-17",
+      "released": "2026-12-18",
       "title": {
-        "de": "Preset laden als Hauptknopf",
-        "en": "Load preset as main button",
-        "es": "Cargar preset como botón principal"
+        "de": "Dump cutten, Throttle-Kurve und Betaflight-Panels",
+        "en": "Dump cutting, throttle curve and Betaflight panels",
+        "es": "Corte del dump, curva de gas y paneles de Betaflight"
       },
       "summary": {
-        "de": "Der Knopf Preset laden steht jetzt in der vollen Größe mit Rahmen und fällt damit deutlich größer aus als die Knöpfe daneben. Sonst hat sich nichts geändert.",
-        "en": "The Load preset button now uses the full size with a ring and is clearly bigger than the buttons next to it. Nothing else changed.",
-        "es": "El botón Cargar preset lleva ahora el tamaño completo con anillo y resulta claramente más grande que los botones de al lado. No ha cambiado nada más."
+        "de": "Ein Betaflight-Dump lässt sich jetzt cutten: nur die tragbaren Zeilen bleiben, der Rest fällt raus. Dazu kommen die Gas-Kurve als Diagramm, eigene Panels für Empfänger, GPS, Strom, LED und Blackbox mit passenden CLI-Zeilen sowie Failsafe-Details. Hangar, Block-Schalter und der ruhige Aufbau bleiben erhalten.",
+        "en": "A Betaflight dump can now be cut: only the portable lines stay, the rest goes. On top of that: the throttle curve as a diagram, dedicated panels for receiver, GPS, power, LED and blackbox with matching CLI lines, plus failsafe details. Hangar, section switches and the quiet layout all remain.",
+        "es": "Un dump de Betaflight ya se puede recortar: solo quedan las líneas portables, el resto se va. Además: la curva de gas como diagrama, paneles propios para receptor, GPS, energía, LED y blackbox con sus líneas CLI, y detalles de failsafe. El hangar, los interruptores de sección y el diseño tranquilo siguen igual."
       },
       "file": "presets/index.html",
-      "size_bytes": 253032,
-      "sha256": "40fba66ee18d2d37415d14e929c5ed0e6efe3ad2c1b9b95b3a02b14b20cb6570",
+      "size_bytes": 306355,
+      "sha256": "33b4be74a9c2901d0e7caf63ce36fce5941c326a973dd3e8f058272f2df5421d",
       "available": true,
-      "release_url": "https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.11",
+      "release_url": "https://github.com/YngwieRfpv/flowstate-fpv-tuner/releases/tag/presets-v0.2.0-beta.12",
       "signals": [
         {
           "label": {
@@ -567,7 +576,7 @@ window.FLOWSTATE_DATA = {
   "platform": {
     "id": "flowstate-fpv",
     "name": "FlowState FPV",
-    "version": "1.1.5",
-    "released": "2026-12-17"
+    "version": "1.1.6",
+    "released": "2026-12-18"
   }
 };
