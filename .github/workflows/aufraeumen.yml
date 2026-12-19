@@ -1,6 +1,8 @@
 name: Aufräumen
 
-# Hält den Verlauf kurz: von jedem neuen Stand bleiben nur die zwei jüngsten Einträge.
+# Hält den Verlauf kurz: von Veröffentlichungen und Artefakten bleiben die zwei
+# jüngsten Einträge, die Läufe werden vollständig entfernt – nur dieser eigene
+# Lauf überlebt, weil er sich nicht selbst löschen kann.
 # Läuft nach jeder Veröffentlichung und lässt sich zusätzlich von Hand starten.
 
 on:
@@ -104,7 +106,7 @@ jobs:
               bericht.push(`Artefakte nicht lesbar: ${e.status}`);
             }
 
-            // 3) Läufe — die letzten fünf bleiben als Beleg stehen.
+            // 3) Läufe — keiner bleibt stehen; nur dieser eigene Lauf ist die Ausnahme.
             try {
               const alle = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                 owner, repo, per_page: 100,
@@ -113,7 +115,7 @@ jobs:
                 .filter((r) => r.status === 'completed' && r.id !== context.runId)
                 .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
               let weg = 0;
-              for (const r of fertig.slice(5)) {
+              for (const r of fertig.slice(0)) {
                 try {
                   await github.rest.actions.deleteWorkflowRun({ owner, repo, run_id: r.id });
                   weg++;
@@ -121,7 +123,7 @@ jobs:
                   bericht.push(`Lauf ${r.id} blieb stehen: ${e.status}`);
                 }
               }
-              bericht.push(`Läufe: ${fertig.length} abgeschlossen, ${weg} entfernt, 5 behalten`);
+              bericht.push(`Läufe: ${fertig.length} abgeschlossen, ${weg} entfernt, nur dieser Lauf bleibt`);
             } catch (e) {
               bericht.push(`Läufe nicht lesbar: ${e.status}`);
             }
