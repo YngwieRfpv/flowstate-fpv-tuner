@@ -106,8 +106,22 @@ jobs:
               bericht.push(`Artefakte nicht lesbar: ${e.status}`);
             }
 
-            // 3) Läufe — keiner bleibt stehen; nur dieser eigene Lauf ist die Ausnahme.
+            // 3) Läufe — erst warten, bis kein anderer Lauf mehr arbeitet, dann
+            //    vollständig entfernen; nur dieser eigene Lauf ist die Ausnahme.
             try {
+              const warteBis = Date.now() + 120000;
+              for (;;) {
+                const laufende = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                  owner, repo, per_page: 100,
+                });
+                const andere = laufende.filter((r) => r.id !== context.runId && r.status !== 'completed');
+                if (andere.length === 0) break;
+                if (Date.now() > warteBis) {
+                  bericht.push(`Warten abgebrochen: ${andere.length} Läufe laufen noch`);
+                  break;
+                }
+                await new Promise((r) => setTimeout(r, 5000));
+              }
               const alle = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                 owner, repo, per_page: 100,
               });
